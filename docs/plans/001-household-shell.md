@@ -158,3 +158,55 @@ the whole M1 milestone is not complete.
   remain outside Git and disposable servers/databases are cleaned up.
 - M1c device approval/preferences is next. Full Today/provider summaries remain
   later; no actual household database was inspected or changed for these checks.
+
+## M1c contract
+
+- Each browser requests a named identity after household setup. A random 256-bit
+  credential is stored in an encrypted, HttpOnly, SameSite=Lax cookie for 180
+  days; only its SHA-256 hash is stored in the database. Clearing cookies does
+  not restore access. The name and matching code are not credentials.
+- Requests start pending with no access. An administrator enters the eight-digit
+  hexadecimal code displayed on that browser within 24 hours. Approval grants
+  household viewing and optionally person selection for attribution. Device
+  approval never creates an account or grants household administration.
+- Pending/approved/revoked states and authority versions persist. Revocation is
+  terminal for that credential, takes effect on the next request, and retains
+  the record and preferences. A fresh request needs a fresh credential. Absolute
+  expiry requires new approval; there is no silent renewal.
+- Every HTTP request resolves the credential against the database. Accounts take
+  priority for authorization when signed in; signing out leaves independently
+  approved device access available. Ordinary writes and household administration
+  still require the appropriate authenticated account. Attribution choices are
+  scoped separately to account ID or device ID and never grant permissions.
+- The explicit device capabilities in this slice are viewing the household and
+  optional attribution. Future chore/shopping mutations must define their own
+  device capabilities before permitting account-free writes.
+- Automatic, personal and shared-display layouts persist on the device, with an
+  independent optimistic preference version. Saving is bound to the credential,
+  never a submitted device ID, and checks approved status/expiry atomically.
+  Revocation and preference saves serialize on the same database row. Changing
+  preferences cannot modify authority or another browser's settings.
+- Registration is CSRF protected and rate limited. A browser with an existing
+  identity must explicitly forget it before requesting another. Forget removes
+  this browser's credential; global revocation remains an administrator action.
+- Forms use ordinary HTML with retained 422 errors and 409 drafts plus explicit
+  saved-version recovery. No automatic page refresh, polling, or save retries.
+  The UI extends the approved paper/sky design and remains responsive regardless
+  of the chosen layout. Today composition remains M1d.
+
+## M1c acceptance
+
+- [x] Hashed durable credentials, matching-code approval and terminal revocation.
+- [x] Domain authorization, expiry and independent versioned preference checks.
+- [x] Independent-pool PostgreSQL approval/revocation and preference races.
+- [x] M1b forward migration preserves existing household/people/account identity.
+- [ ] HTTP integration and permission/forgery/CSRF/error behavior verified.
+- [ ] Complete SQLite/PostgreSQL suites, integration, vet, build and Compose pass.
+- [ ] Desktop/phone/1024×600 browser flow and independent review pass.
+
+## M1c progress
+
+- 2026-12-02: Domain/model/forward migration and independent PostgreSQL tests
+  implemented under the agreed contract. Focused SQLite feature tests, domain
+  vet and five PostgreSQL integration tests pass. HTTP/UI integration is in
+  progress; the whole slice is not yet complete.

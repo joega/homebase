@@ -21,7 +21,7 @@ shared displays can receive ordinary household capabilities without admin rights
 | Milestone | Outcome | Status |
 | --- | --- | --- |
 | 0 Foundation | Pinned framework, templates/fragments, forms/validation/CSRF, sign-in, PostgreSQL, queue/scheduler, restart/build evidence | Complete |
-| 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | M1a/M1b complete; devices and Today composition next |
+| 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | M1a/M1b complete; M1c devices in progress |
 | 2 Weather | Shared validated ten-day forecasts, site-inspired browser UI, independent official alerts/AQ, observed US radar, Today summary | Planned |
 | 3 Sports | Following, eight leagues, scores, supported standings, game details, schedules, Today summary | Planned |
 | 4 Household tools | Calendar/recurrence, chores/history/charts, shopping/stores and integrated Today summaries | Planned |
@@ -143,3 +143,5 @@ six-hour stale forecast fallback; Home HQ expires current conditions after two
 hours. Do not silently equate the two. Official alerts and AQ remain independent
 of forecast failures. Native radar controllers cannot be shared unchanged across
 concurrent browsers.
+
+- 2026-12-02: M1c contract established: durable hashed browser credentials, pending matching-code approval, revocation checked per request, optional attribution capability and independent versioned layout preferences. Today composition remains M1d.
