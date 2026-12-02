@@ -21,7 +21,7 @@ shared displays can receive ordinary household capabilities without admin rights
 | Milestone | Outcome | Status |
 | --- | --- | --- |
 | 0 Foundation | Pinned framework, templates/fragments, forms/validation/CSRF, sign-in, PostgreSQL, queue/scheduler, restart/build evidence | Complete |
-| 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | M1a setup slice in progress in isolated worktree |
+| 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | M1a complete; people/settings, devices and Today composition next |
 | 2 Weather | Shared validated ten-day forecasts, site-inspired browser UI, independent official alerts/AQ, observed US radar, Today summary | Planned |
 | 3 Sports | Following, eight leagues, scores, supported standings, game details, schedules, Today summary | Planned |
 | 4 Household tools | Calendar/recurrence, chores/history/charts, shopping/stores and integrated Today summaries | Planned |
@@ -87,6 +87,7 @@ reconciliation; pointing back to an old database alone would lose changes.
 - 2026-12-02: Use the available Laravel Go v0.1.0 starter/module for M0 because the CLI download cannot resolve GitHub in this session. Preserve upstream licensing and verify APIs against bundled module docs.
 - 2026-12-02: M0 uses a plain local/test diagnostic page. M1 owns product visual design, device behavior and the real Today surface.
 - 2026-12-02: User requested frequent commits. Checkpoint each verified slice. Initial session restrictions required host-terminal setup; filesystem and network access were subsequently restored so the lead can commit directly.
+- 2026-12-02: User approved the paper/sky Today direction. M1a extends it to setup and sign-in using local fonts and real HTML controls. Full Today composition remains later in M1.
 
 ## Latest verification
 
@@ -97,6 +98,14 @@ saves/errors, session recovery and three viewport checks pass. Container build,
 startup and background heartbeat pass. After a user-run restart, services were
 observed offline and recovered with a new PostgreSQL start time, fresh heartbeat
 and no failed jobs. M0 is complete; physical-device validation remains in pilot.
+
+M1a is merged into `main` in separate backend and UI commits. Formatting, vet,
+build, SQLite/PostgreSQL feature suites and real PostgreSQL integration pass.
+The browser flow passes desktop, phone and frame viewport checks, including
+retained validation, setup persistence, member denial and long-name wrapping.
+The running Docker stack was built for M0; using M1a in containers requires a
+normal rebuild/migration. No M1 household has been created in the real local
+database by the agent; browser checks used disposable fixtures.
 
 ## Source audit findings
 

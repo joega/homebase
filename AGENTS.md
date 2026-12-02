@@ -40,7 +40,8 @@ starting a work unit. Keep both current when scope, decisions, or evidence chang
 ## Current commands
 
 - `go run . migrate`
-- `go run . homebase:user` (interactive hidden password prompt)
+- `go run . homebase:user --admin` (explicit administrator; hidden password prompt)
+- `go run . homebase:user` (ordinary member; hidden password prompt)
 - `go run .` (web server)
 - `go run . homebase:heartbeat` (queue a heartbeat)
 - `go run . queue:work`

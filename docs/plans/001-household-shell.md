@@ -95,7 +95,8 @@ use the approved shared typography, palette, controls and spacing.
 
 ## Outcomes
 
-M1a's backend, HTTP and product browser checks pass. The two implementation
-slices are ready for integration into the main checkout. People/settings editing,
+M1a is complete: backend, HTTP and product browser checks pass, independent
+review fixes are verified, and separate backend/UI commits are integrated into
+`main`. People/settings editing,
 device approval and the full Today composition remain subsequent M1 slices;
 the whole M1 milestone is not complete.
