@@ -1,0 +1,23 @@
+{{template "layout" .}}
+{{define "title"}}Weather settings · Homebase{{end}}
+{{define "content"}}
+<section class="settings-flow">
+    <a class="back-link" href="/weather">← Weather</a><h1>Weather at home</h1>
+    <p class="lead">Choose one location for your household’s shared forecast, official alerts, modeled air quality and observed radar where available.</p>
+    {{with .Status}}<p class="notice" role="status">{{.}}</p>{{end}}
+    {{with .Current}}<dl class="settings-details"><dt>{{if .Enabled}}Current location{{else}}Last saved location · disconnected{{end}}</dt><dd>{{.Name}}{{if .Region}}, {{.Region}}{{end}}, {{.Country}}</dd><dt>Location time zone</dt><dd>{{.Timezone}}</dd></dl>{{end}}
+    <p class="field-help">This location is shared. Your household time zone and each browser’s temperature units stay separate.</p>
+    {{if .Conflict}}<div class="notice conflict" role="alert"><strong>Your changes haven’t been saved.</strong><p>Weather settings changed while you were editing. Your search and selected location are retained below. <a href="/settings/weather">Load the saved weather settings</a> before editing again.</p></div>{{end}}
+    {{if .ProviderUnavailable}}<div class="notice conflict" role="alert"><strong>The location service is unavailable.</strong><p>Your saved household location is unchanged. Your search and selection are retained. Try again when the service is available.</p></div>{{end}}
+    {{with error "location_id"}}<p class="field-error" role="alert">{{.}}</p>{{end}}
+    {{with error "version"}}<p class="field-error" role="alert">{{.}}</p>{{end}}
+    <form method="get" action="/settings/weather" class="stacked-form">
+        <div class="field"><label for="weather-search">City or postal code</label><input id="weather-search" name="query" value="{{.Query}}" minlength="2" maxlength="100" autocomplete="off" required aria-describedby="search-help search-error"><p class="field-help" id="search-help">Include a region or country to distinguish places with the same name.</p><span class="field-error" id="search-error" role="alert">{{error "query"}}</span></div>
+        <button type="submit" class="primary-button"{{if .Conflict}} disabled{{end}}>Search locations</button>
+    </form>
+    <p class="field-help">Location search: <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a> · <a href="https://www.geonames.org/">GeoNames</a>.</p>
+    {{if .LocationID}}<section class="archive-section"><h2>Your selected location</h2><p>{{if .Label}}{{.Label}}{{else}}Previously selected location{{end}}</p><form method="post" action="/settings/weather">{{csrfField}}<input type="hidden" name="location_id" value="{{.LocationID}}"><input type="hidden" name="version" value="{{.Version}}"><input type="hidden" name="query" value="{{.Query}}"><input type="hidden" name="label" value="{{.Label}}"><button type="submit" class="secondary-button"{{if .Conflict}} disabled{{end}}>Save selected location</button></form></section>{{end}}
+    {{if .Searched}}<section class="archive-section" aria-labelledby="location-results"><h2 id="location-results">Location results</h2><ul class="people-list">{{range .Results}}<li><form method="post" action="/settings/weather" class="location-choice">{{csrfField}}<input type="hidden" name="version" value="{{$.Version}}"><input type="hidden" name="location_id" value="{{.ID}}"><input type="hidden" name="query" value="{{$.Query}}"><input type="hidden" name="label" value="{{.Name}}, {{.Region}}, {{.Country}}"><p><strong>{{.Name}}{{if .Region}}, {{.Region}}{{end}}</strong><br>{{.Country}} · {{.Timezone}}</p><button type="submit" class="secondary-button"{{if $.Conflict}} disabled{{end}}>Use {{.Name}}</button></form></li>{{else}}<li class="empty-list">{{if .ProviderUnavailable}}Location results could not be confirmed.{{else}}No matching locations found. Try a more specific city or postal code.{{end}}</li>{{end}}</ul></section>{{end}}
+    {{if and .Current .Current.Enabled}}<section class="archive-section"><h2>Disconnect weather</h2><p class="field-help">Stops shared weather refreshes and hides saved weather data. The last location stays available here for review.</p><form method="post" action="/settings/weather/disconnect">{{csrfField}}<input type="hidden" name="version" value="{{.Version}}"><button type="submit" class="secondary-button"{{if .Conflict}} disabled{{end}}>Disconnect weather</button></form></section>{{end}}
+</section>
+{{end}}

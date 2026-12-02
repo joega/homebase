@@ -4,15 +4,18 @@
 <div class="today-flow" data-today data-scenario="{{.Scenario}}">
     <header class="today-heading"><h1>{{.Date}}</h1><span class="household-label{{if .Demo}} demo-label{{end}}">{{.Name}}</span><span class="today-zone">{{.Timezone}}</span></header>
 
-    <section class="weather-band" id="weather" tabindex="-1" aria-label="Weather" data-state="{{.WeatherStatus.State}}">
+    <section class="weather-band" id="weather" tabindex="-1" aria-label="Weather" data-state="{{.WeatherStatus.State}}" data-snapshot-now="{{.AsOfMillis}}" data-snapshot-fresh="{{.Weather.Snapshot.FreshUntil.UnixMilli}}" data-snapshot-expires="{{.Weather.Snapshot.ExpiresAt.UnixMilli}}" data-snapshot-kind="forecast" data-snapshot-state="{{.WeatherStatus.State}}">
         {{if .WeatherStatus.ShowData}}
-        <div class="weather-place"><h2>{{.Weather.Location}}</h2><p>{{.WeatherStatus.Label}} {{.WeatherStatus.Updated}} · <span>{{.WeatherStatus.Source}}</span></p></div>
-        <div class="weather-now">{{template "home.weather-icon" .}}<span class="current-temperature">{{.Weather.Temperature}}</span><div><p>{{.Weather.Conditions}}</p><p>Feels like {{.Weather.FeelsLike}}</p></div></div>
+        <div class="today-weather-payload" data-snapshot-payload>
+        <div class="weather-place"><h2>{{.Weather.Location}}</h2><p>{{if .Weather.ModelTime}}Model {{.Weather.ModelTime}} · Retrieved {{.Weather.RetrievedAt}}{{else}}{{.WeatherStatus.Label}} {{.WeatherStatus.Updated}}{{end}} · <span>{{.WeatherStatus.Source}}</span></p></div>
+        <div class="weather-now">{{template "home.weather-icon" .Weather}}<span class="current-temperature">{{.Weather.Temperature}}</span><div><p>{{.Weather.Conditions}}</p><p>Feels like {{.Weather.FeelsLike}}</p></div></div>
         <p class="weather-range">High {{.Weather.High}} · Low {{.Weather.Low}}</p>
         <ol class="weather-hours" aria-label="Next hours">{{range .Weather.Hours}}<li><span>{{.Time}}</span>{{template "home.weather-icon" .}}<strong>{{.Temperature}}</strong></li>{{end}}</ol>
         {{if eq .WeatherStatus.State "stale"}}<p class="weather-caution">Out of date · This forecast may have changed.</p>{{end}}
-        {{else}}<div class="weather-unconnected">{{template "home.weather-icon" .}}<div><h2>Weather</h2><p class="summary-state">{{.WeatherStatus.Label}}</p><p>{{if eq .WeatherStatus.State "not_connected"}}Your forecast and important alerts will appear here when weather is connected.{{else}}Weather information is unavailable. No current forecast or alert status is confirmed.{{end}}</p></div></div>{{end}}
+        </div>{{else}}<div class="weather-unconnected">{{template "home.weather-icon" .Weather}}<div><h2>Weather</h2><p class="summary-state">{{.WeatherStatus.Label}}</p><p>{{if eq .WeatherStatus.State "not_connected"}}Your forecast and important alerts will appear here when weather is connected.{{else}}Forecast information is unavailable. Official alert status is shown separately.{{end}}</p></div></div>{{end}}
+    <p hidden data-snapshot-expired tabindex="-1">Saved weather has expired. Open Weather to check for an update.</p>
     </section>
+    {{if .Alerts.State}}<aside class="today-alerts" aria-label="Official weather alerts" data-state="{{.Alerts.State}}" data-snapshot-now="{{.AsOfMillis}}" data-snapshot-fresh="{{.Alerts.FreshUntil}}" data-snapshot-expires="{{.Alerts.ExpiresAt}}" data-snapshot-kind="alerts" data-snapshot-state="{{.Alerts.State}}" data-snapshot-empty="{{not .Alerts.Items}}"><div{{if or .Alerts.Items (eq .Alerts.State "fresh")}} data-snapshot-payload{{end}}><p{{if and (not .Alerts.Items) (eq .Alerts.State "fresh")}} data-snapshot-clear{{end}}><strong>{{.Alerts.Message}}</strong>{{with .Alerts.Checked}} · Checked {{.}}{{end}}</p>{{range .Alerts.Items}}<p data-alert-expires="{{.ExpiresAtMillis}}">{{.Event}} · {{.Headline}}</p>{{end}}</div><p hidden data-snapshot-expired tabindex="-1">Official alert status is out of date. No current all-clear is confirmed.</p><a href="/weather#official-alerts">View official alerts</a></aside>{{end}}
     <div class="today-columns">
         <section class="agenda-summary today-section" id="calendar" tabindex="-1" aria-labelledby="calendar-heading" data-state="{{.AgendaStatus.State}}">
             <header class="summary-heading"><h2 id="calendar-heading">On the calendar</h2>{{if .AgendaStatus.ShowData}}<span class="summary-count">{{len .Events}} events</span>{{else if .AgendaStatus.ConfirmedEmpty}}<span class="summary-count">No events today</span>{{end}}</header>

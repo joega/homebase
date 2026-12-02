@@ -116,6 +116,61 @@ renaming. No material unexplained mismatch remains. The implementation was
 faithfully verified against the accepted design with these explicit functional
 extensions. Physical-frame readability/performance remains a pilot check.
 
+## Weather implementation verification (M2)
+
+Reference: `design/weather-concept-v1.png`, generated with built-in Image Gen on
+2026-12-02 at **1505×1045**. This coordinated full-screen weather concept uses
+the approved Today paper/sky system and fictional Boston data. The brief asked
+for Weather selected in the established navigation; Demo weather; Boston,
+Massachusetts; Wednesday, December 2, 9:40 AM EST; units, refresh and Weather
+settings controls; a compact 42° partly-cloudy band with separate model/retrieval
+times; a next-24-hour rail; five initial daily rows with ten-day expansion;
+six model metrics; independent official alerts and modeled CAMS air quality;
+explicit-load observed CONUS radar; and provider attribution. It excluded
+marketing, new modules, provider logos, fake live claims and bitmap UI controls.
+
+Compared the reference and latest Chromium screenshots using `view_image` in
+the same QA pass at the native **1505×1045** viewport. Also checked 1280×900,
+390×844 and 1024×600, plus automatic/personal/shared-display device layouts.
+The Browser plugin was not available; existing Playwright and system Chromium
+provided screenshots, DOM assertions, console checks and interaction evidence.
+
+| Comparison | Reference evidence and rendered result |
+| --- | --- |
+| Copy/order | Weather, Boston, Demo weather, hourly, daily, current model metrics, official alerts, air quality, observed radar and sources retain their order. Above-fold differences are explicit functional extensions below. |
+| Layout/density | Wide current band, horizontal hour rail, open daily/metrics columns, independent safety row and radar strip match. Initial native composition was about 250px too tall; compact wide-layout spacing now fits the primary composition and sources within the reference viewport. |
+| Typography | Local Lora headings/temperatures and Inter UI, forest ink and readable explicit control scales. Phone labels stack; personal layout keeps its capped shell. |
+| Palette/artwork | Same warm paper, blue sky margin, terracotta controls and generated cloudy blue band. Corrected the band crop to retain the subtle cloud texture at desktop height; no overlay or bitmap UI. |
+| Icons/ranges | Consistent outline navigation, sun/cloud/rain/wind/solar glyphs and chevrons. Fixed missing daily colored ranges with a static SVG gradient using explicit user-space coordinates. |
+| Containers/spacing | Thin row separators and open two-column composition, without extra nested cards. Native padding was tuned while keeping 44px controls and daily disclosures. |
+| Responsive behavior | Phone sections stack; the rail scrolls horizontally inside its container. All three saved layouts stay inside the shell at phone/frame/native sizes; ordinary page scrolling exposes lower content. |
+
+Intentional copy/workflow extensions required by the product contracts: explicit
+**Use units** submission, automatic-unit labeling, account/device-aware header,
+current/selected-hour context, full source-valid/retrieved timestamps and time
+zones, `(demo)` marking, air-quality details, native daily disclosures and
+optional preview state controls. **Refresh view** in the read-only preview
+replaces a provider-refresh button. Model UV uses a numeric value; canonical WMO
+condition labels and deterministic demo precipitation values take precedence
+over illustrative concept values. The same established glyph family represents
+precipitation as rain. These are deliberate data/interaction extensions, with
+no unexplained above-fold copy or composition changes.
+
+Verified city search/save, independent browser units, hour/day selections,
+ten-day expansion, native detail state, focus/rail/page-scroll retention, real
+Today data, member/device denial of administration, shared demand-loaded radar,
+two-tab settings conflicts, cross-location fragment rejection, six fictional
+states and independent stale/hard expiry without network traffic. Conservative
+wall/monotonic clocks handle suspend, rollback and restored DOM. No JavaScript
+links/forms also work. Page identity, nonblank content, no framework overlay,
+console health and interaction checks pass. No material unexplained visual
+mismatch remains; the implementation was faithfully verified against the
+coordinated design. Physical-frame browser/readability/performance and a new
+container build remain unclaimed.
+
+Screenshots and temporary scripts/fixtures stay outside Git. The concept is a
+design reference only, never a runtime asset or actual household data.
+
 ## Standalone weather artwork
 
 Final runtime asset: `public/images/weather-sky-v1.webp` (14 KiB), generated using

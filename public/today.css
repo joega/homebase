@@ -836,3 +836,28 @@ body[data-layout="display"] .snapshot-note {
     font-size: 17px;
   }
 }
+.today-alerts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin: 16px 8px 0;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.today-alerts p { margin: 0; }
+.today-alerts[data-state="stale"],
+.today-alerts[data-state="unavailable"] { background: #f8eddd; }
+.today-weather-payload {
+  display: contents;
+}
+.today-alerts [data-snapshot-payload] {
+  min-width: 0;
+}
+.weather-band > [data-snapshot-expired] {
+  grid-column: 1 / -1;
+}

@@ -22,7 +22,7 @@ shared displays can receive ordinary household capabilities without admin rights
 | --- | --- | --- |
 | 0 Foundation | Pinned framework, templates/fragments, forms/validation/CSRF, sign-in, PostgreSQL, queue/scheduler, restart/build evidence | Complete |
 | 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | Complete |
-| 2 Weather | Shared validated ten-day forecasts, site-inspired browser UI, independent official alerts/AQ, observed US radar, Today summary | In progress — active plan `002-weather.md` |
+| 2 Weather | Shared validated ten-day forecasts, site-inspired browser UI, independent official alerts/AQ, observed US radar, Today summary | Complete — verification in `002-weather.md` |
 | 3 Sports | Following, eight leagues, scores, supported standings, game details, schedules, Today summary | Planned |
 | 4 Household tools | Calendar/recurrence, chores/history/charts, shopping/stores and integrated Today summaries | Planned |
 | 5 Migration and pilot | Dry-run importer, reconciliation, restore rehearsal, home-server deployment, physical-device pilot | Planned |
@@ -144,7 +144,25 @@ labels, account/device permissions and all three device layouts are verified.
 SQLite/PostgreSQL, integration, vet, build, Compose configuration, independent
 review and native/desktop/phone/frame browser checks pass. Browser work used only
 disposable PostgreSQL data; physical-device and container-rebuild checks remain
-later. M2 weather is the next work unit; its provider age policy is still open.
+later. M2 completion and explicit provider age policies are recorded below.
+
+M2 completes shared weather: administrator city configuration, canonical
+current/hourly/ten-day forecast, browser units, Today weather/alert summaries,
+independent official US alerts and modeled CAMS air quality, and explicit-demand
+static observed CONUS radar. Durable leases, backoff, source-valid/retrieval
+clocks, hard expiry and location revisions protect shared snapshots. Normal
+reads never fetch providers. Browser interactions preserve selected context,
+focus, scroll and drafts; cross-city fragments require explicit recovery.
+Full SQLite/PostgreSQL suites, real HTTP/worker/scheduler integration, vet,
+build, Compose configuration and independent review pass. Lead live smoke on
+public Boston sample coordinates validated all selected providers. Chromium
+checks pass native/desktop/phone/frame and all saved device layouts, including
+conflicts, permissions, radar reuse, honest failure states, local expiry with
+no network, suspend/clock handling and no-JavaScript controls. Fictional
+screenshots/fixtures use disposable data only. The public repository audit found
+no actual secrets or household data; author metadata remains the user's stated
+`joe@gtno.net`. Physical frame and a rebuilt container are not claimed. M3 sports
+is the next work unit.
 
 ## Source audit findings
 

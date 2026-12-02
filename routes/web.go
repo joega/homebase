@@ -15,6 +15,8 @@ import (
 	"app/handlers/people"
 	"app/handlers/sessions"
 	"app/handlers/setup"
+	weatherhttp "app/handlers/weather"
+	"app/handlers/weathersettings"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
@@ -28,6 +30,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Patch("/device/preferences", devices.Preferences)
 	route.Middleware(web.MiddlewareFunc(devices.HouseholdAccess)).Group(func(route *routing.Router) {
 		route.Get("/", home.Show).Name("dashboard")
+		route.Get("/weather", weatherhttp.Show)
+		route.Post("/weather/units", weatherhttp.Units)
+		route.Post("/weather/radar", weatherhttp.Radar).Middleware(middleware.ThrottlePerMinute(6).WithBucket("weather-radar"))
+		route.Get("/weather/radar/image", weatherhttp.RadarImage)
 		route.Get("/people", people.Index)
 		route.Get("/people/{person}", people.Show)
 	})
@@ -44,6 +50,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/setup", setup.Create).Name("setup")
 		route.Post("/setup", setup.Store)
 		route.Get("/settings/household", householdsettings.Show)
+		route.Get("/settings/weather", weathersettings.Show).Middleware(middleware.ThrottlePerMinute(10).WithBucket("weather-search"))
+		route.Post("/settings/weather", weathersettings.Update).Middleware(middleware.ThrottlePerMinute(6).WithBucket("weather-configure"))
+		route.Post("/settings/weather/disconnect", weathersettings.Disconnect)
+		route.Post("/weather/refresh", weatherhttp.Refresh).Middleware(middleware.ThrottlePerMinute(3).WithBucket("weather-refresh"))
 		route.Patch("/settings/household", householdsettings.Update)
 		route.Get("/people/create", people.Create)
 		route.Post("/people", people.Store)
@@ -56,6 +66,12 @@ func Web(route *routing.Router, cfg *config.Config) {
 	}
 
 	route.Get("/preview/today", home.Preview).Middleware(web.MiddlewareFunc(devices.HouseholdAccess))
+	route.Middleware(web.MiddlewareFunc(devices.HouseholdAccess)).Group(func(route *routing.Router) {
+		route.Get("/preview/weather", weatherhttp.Preview)
+		route.Post("/preview/weather/units", weatherhttp.PreviewUnits)
+		route.Post("/preview/weather/radar", weatherhttp.PreviewRadar)
+		route.Get("/preview/weather/radar/image", weatherhttp.PreviewRadarImage)
+	})
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/foundation", foundation.Show).Name("foundation")

@@ -8,7 +8,9 @@ import (
 
 	"app/households"
 	"app/models"
+	"app/services"
 	"app/today"
+	"app/weather"
 )
 
 func Show(r *web.Request) *web.Response {
@@ -19,7 +21,17 @@ func Show(r *web.Request) *web.Response {
 	if household == nil {
 		return unconfigured(r)
 	}
-	page, err := today.Compose(household.Name, household.Timezone, date.Now(r), today.Disconnected())
+	reading, err := services.From(r).Weather.Read(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	unit := "auto"
+	if c, e := r.Cookie("homebase_weather_units"); e == nil {
+		unit = c.Value
+	}
+	summaries := today.Disconnected()
+	summaries.Weather, summaries.Alerts = weather.TodaySummary(reading, date.Now(r), unit)
+	page, err := today.Compose(household.Name, household.Timezone, date.Now(r), summaries)
 	if err != nil {
 		return web.Fail(err)
 	}

@@ -87,15 +87,15 @@ weather reference before new UI code, then compare actual rendered screenshots.
 Fixture previews are local/testing only, access-controlled, clearly fictional
 and read-only; production queries cannot turn them on.
 
-- [ ] Administrator location setup/search/CAS and member/device read permissions.
-- [ ] Strict forecast/geocoder parsing, canonical nullable values and DST coverage.
-- [ ] Shared persistence, due/backoff/expiry, cancellation and location-generation races.
-- [ ] Current/hour/day/unit UI, ten-day view, Today real summary and no browser polling.
-- [ ] Independent validated alerts/AQ, fresh-empty versus unknown, individual expiry.
-- [ ] Explicit shared observed CONUS radar, exact timestamp, safe image and coverage.
-- [ ] Full SQLite/PostgreSQL suites, real HTTP/worker/scheduler integration, vet/build/Compose.
-- [ ] Desktop/phone/1024×600 browser/focus/scroll/failure states and independent review.
-- [ ] Bounded live-provider smoke against public sample coordinates, or honest blocker.
+- [x] Administrator location setup/search/CAS and member/device read permissions.
+- [x] Strict forecast/geocoder parsing, canonical nullable values and DST coverage.
+- [x] Shared persistence, due/backoff/expiry, cancellation and location-generation races.
+- [x] Current/hour/day/unit UI, ten-day view, Today real summary and no browser polling.
+- [x] Independent validated alerts/AQ, fresh-empty versus unknown, individual expiry.
+- [x] Explicit shared observed CONUS radar, exact timestamp, safe image and coverage.
+- [x] Full SQLite/PostgreSQL suites, real HTTP/worker/scheduler integration, vet/build/Compose.
+- [x] Desktop/phone/1024×600 browser/focus/scroll/failure states and independent review.
+- [x] Bounded live-provider smoke against public sample coordinates, or honest blocker.
 
 ## Source verification
 
@@ -137,3 +137,36 @@ fakes. No live household location, data, credentials or caches were inspected.
   Forecast/radar interactions bind to location revision, protecting the outer
   location/safety context from cross-city fragment swaps. UI/browser QA is still
   in progress; M2 is not yet claimed complete.
+
+- 2026-12-02: M2 browser/Today integration completed. Weather and Today read shared
+  snapshots; location search/configuration is administrator-only, own units are
+  browser-local, and observed radar loads on explicit household-viewer demand.
+  Hour/day/radar fragments are bound to the saved location revision; mismatches
+  retain the current DOM and unsaved units, with explicit recovery. Read-only
+  preview states remain access-controlled and absent in production.
+- 2026-12-02: Final formatting/vet/SQLite suite (`make check`), full PostgreSQL
+  suite, real PostgreSQL HTTP/queue-worker/scheduler integration, `make build`
+  and `docker compose config --quiet` pass. Independent review found no remaining
+  blocker after fixing nullable-current retention, cross-city fragment swaps,
+  daily coverage labeling and suspend-aware DOM expiry.
+- 2026-12-02: Lead reproduced the bounded live smoke against public Boston
+  GeoNames identity 4930956: search/place, 240 validated hourly samples and ten
+  daily dates, a complete empty official-alert collection, modeled CAMS AQ and
+  validated 512px NOAA radar at an advertised observation ~201 seconds old.
+  These calls used public sample coordinates, not household data. Tests use fakes.
+- 2026-12-02: Playwright/system Chromium on a disposable PostgreSQL household
+  verified initial setup, saved weather/Today, independent browser units,
+  hour/day selection and expansion, native disclosures/focus/scroll, snapshot-only
+  reads, shared radar reuse, two-tab CAS conflicts, cross-location `409` recovery,
+  member/device permissions, six preview states, local stale/hard and individual
+  alert expiry with no network, monotonic/wall-clock suspend/rollback handling,
+  restored DOM aging, and ordinary no-JavaScript links/forms. No relevant page
+  errors or horizontal overflow. Native 1505×1045, desktop 1280×900, phone 390×844
+  and frame 1024×600 were checked; all three saved device layouts passed.
+  Compared concept and final screenshots with `view_image`; the copy/fidelity
+  ledger is in `design/README.md`. Browser plugin was unavailable, so existing
+  Playwright/system Chromium was used. Screenshots/fixtures stay outside Git.
+- 2026-12-02: M2 acceptance checks are complete. Actual physical-frame/browser
+  support, performance and container rebuild/run of this milestone remain pilot
+  work; Compose validation alone does not claim a rebuilt image. Freshness aging
+  without JavaScript requires a normal reload, as documented. M3 sports is next.

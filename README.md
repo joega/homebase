@@ -5,15 +5,15 @@ server-rendered templates, htmx and PostgreSQL. It will run on a home server,
 reachable over the LAN and private VPN, with layouts for shared displays,
 computers and phones.
 
-The foundation and M1 household shell are complete, including Today,
-household setup, people/settings and approved devices.
+The foundation, M1 household shell and M2 weather are complete, including Today,
+household setup, people/settings, approved devices and shared weather snapshots.
 An explicitly provisioned administrator can name the home, select its time zone
 and optionally create a separate household profile. Members can sign in to the
 shared homepage, browse people and choose attribution for their browser session.
 Administrators can edit household settings and add, rename or archive people.
-Today composes weather, calendar, chores, shopping and sports summaries.
-Those modules are still being built, so the normal homepage shows explicit
-not-connected states and never invents live data or confirms an empty schedule.
+Today uses saved weather/alert snapshots; calendar, chores, shopping and sports
+remain explicit not-connected summaries until their milestones. It never
+invents live data or confirms an empty schedule from an unavailable source.
 
 The diagnostic `/foundation` page remains available only in `local` and
 `testing` environments to exercise htmx and the scheduler-to-worker heartbeat.
@@ -74,8 +74,9 @@ saved record to end access everywhere. Device credentials expire after 180 days
 without automatic renewal. Use accounts to perform ordinary writes until later
 modules define their explicit device capabilities.
 
-Today’s six section links jump to the relevant summary, preserving keyboard
-focus. Full module destinations will replace those anchors as M2–M4 arrive.
+Today’s Weather link opens the full weather screen; the other section links
+jump to their summary, preserving keyboard focus. Full module destinations will
+replace those remaining anchors as M3–M4 arrive.
 The header shows the household’s local date and a page as-of time; it does not
 poll providers, tick a live clock or refresh over open forms. Other tabs cannot
 replace a dirty form’s values, focus or scroll. Snapshot freshness belongs to
@@ -112,6 +113,46 @@ The development database listens only on `127.0.0.1:54329`, with the example
 local credentials in `.env.example`. These are development defaults. Do not
 reuse them for an exposed deployment. The Compose web port is also loopback-only;
 LAN/VPN addressing and HTTPS configuration belong to the deployment milestone.
+
+## Weather
+
+After upgrading, run `go run . migrate` and restart the web, queue worker and
+scheduler processes. An administrator chooses a city under **Settings → Weather
+settings**. The chosen location is shared; its time zone does not change the
+household time zone. Temperature units are saved only for the current browser.
+
+The scheduler queues due forecast, official US alerts and modeled CAMS air
+quality updates. Page reads use shared database snapshots and never poll the
+providers from a browser. Keep `queue:work` and `schedule:work` running. The
+administrator refresh action uses the same shared due times and backoff; it
+does not bypass provider limits. Normal pages show pending/unavailable states
+until a successful update exists.
+
+Observed radar is a static NOAA/NWS continental-US image loaded explicitly by a
+household viewer. Recent images are shared, with observation time, bounds,
+reflectivity legend and a location marker. Transparent areas do not confirm dry
+weather or complete coverage. Non-US alerts and radar show unsupported states.
+Air quality is modeled CAMS data, not a nearby station measurement.
+
+Forecast, alerts, air quality and radar have independent source/retrieval times,
+freshness, expiry and failure states. JavaScript ages the visible saved data
+without fetching, including after tab suspension. Ordinary links/forms work
+without JavaScript; reload to re-evaluate data age in that case. No automatic
+save replay or whole-page refresh runs over forms. The Today weather and alerts
+summaries use the same saved snapshots.
+
+Location search sends the administrator's query to Open-Meteo. Updates send the
+saved city coordinates to Open-Meteo and, for US locations, NWS/NOAA. API keys
+are not required by these selected public endpoints. Household names, accounts,
+people and device credentials are not sent to those providers. Homebase remains
+a LAN/private-VPN application; a public source repository does not change its
+hosting scope. See the [weather plan](docs/plans/002-weather.md) for exact age
+limits and provider contracts.
+
+In local/testing environments, authenticated household viewers can open
+`/preview/weather` for clearly labeled fictional states. Preview reads do not
+contact providers or change household records; production does not register
+preview routes.
 
 ## Checks
 
@@ -179,7 +220,8 @@ and official-alert demonstrations are native-app media, not existing live web
 integrations. Those features need explicit server/browser implementation here.
 
 The [roadmap](docs/roadmap.md) records scope and milestones; the
-[foundation plan](docs/plans/000-foundation.md) records M0 verification; the
-[household shell plan](docs/plans/001-household-shell.md) tracks current work.
+[foundation plan](docs/plans/000-foundation.md),
+[household shell plan](docs/plans/001-household-shell.md) and
+[weather plan](docs/plans/002-weather.md) record implementation and verification.
 Adapted assets and starter code retain their
 [third-party notices](THIRD_PARTY_NOTICES.md).

@@ -35,6 +35,9 @@ func HouseholdAccess(r *web.Request, next web.Next) *web.Response {
 		return next(r)
 	}
 	if domain.Current(r) != nil {
+		if r.Header.Get("HX-Request") == "true" {
+			return web.HTML("").WithHeader("HX-Redirect", "/device").WithHeader("Cache-Control", "no-store")
+		}
 		return web.Redirect("/device")
 	}
 	return (auth.Authenticate{}).Handle(r, next)
