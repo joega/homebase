@@ -249,3 +249,46 @@ the whole M1 milestone is not complete.
   No existing household data, provider cache or credentials were inspected.
   Container rebuild and physical-device validation remain later work. M1c is
   complete; full Today composition (M1d) is the next slice.
+
+## M1d contract
+
+- Compose Today from focused section summaries: weather, calendar, chores,
+  shopping and sports. Normal `/` shows explicit not-connected states until
+  those modules are implemented; absent data never becomes a confirmed empty
+  schedule or zero chores. Existing setup/account/device rules remain intact.
+- Add `/preview/today` only in local/testing, behind household read access, with
+  clearly labeled fictional ready/stale/unavailable/empty/mixed scenarios. No
+  fixture inserts, public preview route, production demo toggle or provider calls.
+- Snapshot metadata supplies observation/freshness/expiry independently per
+  section. Retain dated data while stale; hide it when expired or unavailable.
+  Stale empty results cannot assert that nothing is due/scheduled. These contracts
+  do not decide the weather provider's future freshness policy.
+- Use the accepted Today concept and existing design system. Module navigation
+  links to real summary anchors until their full screens exist. Put people,
+  household/device settings and attribution in accessible utilities. Preserve
+  administrator/account/device separation and each device's layout preference.
+- Render the household's local date and as-of time without background ticking,
+  polling or page reloads. Forms save explicitly; failure/conflict drafts, focus
+  and scroll remain untouched by other page visits or tab activity.
+- Check native concept dimensions, desktop, phone and 1024×600 layouts; physical
+  frame compatibility remains the pilot. Keep a concept comparison ledger and
+  independently review state/privacy/access behavior before marking M1 complete.
+
+## M1d acceptance
+
+- [ ] Honest normal Today and protected local-only fixture scenarios.
+- [ ] Independent section freshness/expiry and authoritative-empty behavior.
+- [ ] Working responsive navigation and device layouts without provider loops.
+- [ ] Account/device access and existing forms/attribution regressions pass.
+- [ ] Full SQLite/PostgreSQL, real integration, vet/build/Compose checks pass.
+- [ ] Native-size concept comparison, phone/frame browser QA and review pass.
+
+## M1d progress
+
+- 2026-12-02: Added a focused, pure `today` read model with per-section supplied
+  snapshot windows, immutable payload composition and five deterministic demo
+  scenarios. No provider calls, schema changes or fixture database writes.
+  Domain tests cover exact freshness/expiry boundaries, malformed/future
+  metadata, stale empty results, scoped failures, timezone/DST and payload
+  isolation. Focused tests and vet pass. HTTP/UI integration and visual QA remain
+  in progress; the M1 milestone is not yet claimed complete.
