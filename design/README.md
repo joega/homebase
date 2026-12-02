@@ -1,0 +1,58 @@
+# Homebase interface concepts
+
+`today-concept-v1.png` is a proposed Today screen generated with the built-in
+Image Gen tool on 2026-12-02. User review is pending. It is a design reference,
+not an application asset or a representation of live household information.
+
+Reference: Home HQ's `docs/screenshots/today.jpg`. The concept preserves its
+household agenda and weather/paper character while adding the planned richer
+weather and sports summaries. It contains fictional demo content.
+
+## Generation prompt
+
+Create a high-fidelity complete desktop app screenshot design concept for
+Homebase, the next version of a private household homepage, at approximately
+1280x800 landscape aspect. The supplied screenshot is a REFERENCE ONLY showing
+existing Home HQ information architecture, NOT an edit target and NOT a runtime
+asset. Design a polished new interface suitable for a shared kitchen display and
+personal computer, implemented with Go HTML templates, htmx, CSS and small
+JavaScript modules. No React requirement. Preserve the reference's calm
+practical household character: an atmospheric pale blue day sky showing through
+a narrow outside margin; one lightly translucent warm-paper (#f6f4ee)
+application shell; crisp dark forest/ink text, terracotta action accents,
+Lora-like serif section headings and clean Inter-like sans-serif controls. No
+backdrop blur needed. Refine hierarchy, whitespace, and organization without
+giant clock/hero, nested card grids, analytics, marketing copy, invented metrics,
+or unrelated product areas. All text and interactive controls will be code-native
+in implementation, never a screenshot UI. No logo illustration needed.
+
+Show the entire primary Today screen, not a cropped header. Header: left-aligned
+accessible navigation for Today (selected), Calendar, Chores, Shopping, Weather,
+Sports; right side household/person selector labelled Household, small 9:40 AM
+clock, Settings control. Keep text and hit areas readable; use restrained
+consistent 1.75px outline icons only where useful. Use a compact date line
+'Wednesday, December 2' and clearly visible modest 'Demo household' indicator so
+sample content is never mistaken for real household data.
+
+Below header show a wide compact weather band with 'Boston', '42°', 'Partly
+cloudy', 'Feels like 38°', 'High 46° · Low 34°', and a subtle next-hours forecast
+'10 AM 42°', '11 AM 44°', '12 PM 46°', '1 PM 45°', plus 'Updated 9:35 AM' and
+'Open-Meteo'. Weather band has a subtle slate-blue sky with light cloud motif but
+stays compact, not a marketing hero. Next main region: generous left agenda under
+'On the calendar' with '3 events', time-aligned rows '10:00 AM Morning walk'
+with 'Community park' and Alex initials, '3:00 PM School pickup' with Jamie
+initials, '6:30 PM Family dinner' with Household. Right side quieter grouped
+'Chores' summary with '4 due today', rows 'Alex 2', 'Jamie 1', 'Household 1', and
+'Shopping' summary with '6 needed', rows 'Market 4', 'Warehouse 2'. Prefer open
+rows, thin separators, 48px targets and restrained purposeful framing, not many
+small boxes.
+
+At bottom a balanced 'Sports today' strip with two compact matchups using simple
+abbreviation marks rather than fake licensed logos: 'BOS vs NYK' / '7:30 PM' /
+'NBA', and 'BOS vs TOR' / '8:00 PM' / 'NHL'. No fake live status or score. All
+these sample labels must be legible and spelled accurately; no filler text, no
+arrows in action labels. Composition should fit one complete landscape screen
+with deliberate margins, a stable shared layout, obvious navigation and
+excellent readability. This is a UI concept for the household app itself, not a
+landing page. Maintain coherent components and spacing that can later adapt to
+1024x600 frame and 390px phone widths.
