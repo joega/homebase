@@ -20,7 +20,7 @@ shared displays can receive ordinary household capabilities without admin rights
 
 | Milestone | Outcome | Status |
 | --- | --- | --- |
-| 0 Foundation | Pinned framework, templates/fragments, forms/validation/CSRF, sign-in, PostgreSQL, queue/scheduler, restart/build evidence | Core checks pass; browser/container gates pending |
+| 0 Foundation | Pinned framework, templates/fragments, forms/validation/CSRF, sign-in, PostgreSQL, queue/scheduler, restart/build evidence | Core/browser checks and container startup pass; stop/restart pending |
 | 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | Planned |
 | 2 Weather | Shared validated ten-day forecasts, site-inspired browser UI, independent official alerts/AQ, observed US radar, Today summary | Planned |
 | 3 Sports | Following, eight leagues, scores, supported standings, game details, schedules, Today summary | Planned |
@@ -92,8 +92,9 @@ reconciliation; pointing back to an old database alone would lose changes.
 
 The foundation passes formatting, vet, SQLite feature tests, binary build and
 Compose configuration validation. Host-run PostgreSQL feature tests and the
-real HTTP/scheduler/worker integration test also pass. Actual browser JavaScript
-and container build/lifecycle checks remain open, so M0 is not marked complete.
+real HTTP/scheduler/worker integration test also pass. Browser sign-in, htmx
+saves/errors, session recovery and three viewport checks pass. Container build,
+startup and background heartbeat pass; explicit stop/restart remains open.
 
 ## Source audit findings
 

@@ -33,7 +33,7 @@ worker must share the database cache in integration evaluation.
 - [x] Formatting, vet, full SQLite feature suite and binary build pass.
 - [x] Full feature suite passes against dedicated PostgreSQL test databases.
 - [x] Real PostgreSQL migrations, scheduler dispatch, separate worker application and real HTTP sessions/forms execute; profile, session and heartbeat survive reopening web. Heartbeat expiry is covered by controlled-clock feature tests; separate OS-process lifecycle is additionally verified with SQLite.
-- [ ] Local browser sign-in/form/validation/logout and vendored script loading verified.
+- [x] Local browser sign-in/form/validation/logout and vendored script loading verified.
 - [ ] Container build/start/stop and fresh-stack migration verified.
 - [x] Independent source review fixes integrated: htmx session expiry redirects to login; ordinary validation retains submitted input.
 
@@ -81,6 +81,19 @@ of terminal output and tracked artifacts.
   instances. It confirms migrations, database sessions/cache/queues, CSRF,
   ordinary/htmx forms, static htmx serving, logout and persistence across web
   application restart. It does not execute browser JavaScript or containers.
+- A Playwright browser run against a disposable PostgreSQL fixture passed
+  sign-in, local htmx loading, in-place saves without document replacement,
+  `422` field-error swaps, persistence after reload, sign-out and full login
+  navigation after session expiry. Desktop 1280×800, phone 390×844 and frame
+  1024×600 viewports had no horizontal overflow. Screenshots were inspected.
+  Browser plugin was not available; system Chromium was used through an
+  isolated temporary Playwright install. No unhandled page errors or unexpected
+  console errors remained; Chromium's resource message for the deliberately
+  exercised `422` was expected. The missing favicon request was fixed.
+- User-run container build/start succeeded. HTTP `/up` and `/login` respond;
+  the database queue is empty, no failed jobs exist and the containerized
+  scheduler/worker produced a shared heartbeat. The explicit stop/restart
+  check remains pending.
 
 ## Discoveries and decisions
 
@@ -99,6 +112,6 @@ of terminal output and tracked artifacts.
 ## Outcomes
 
 M0 is in progress. Source is prepared; integration checks remain required before
-the milestone can be marked complete: actual browser and container lifecycle
-checks are still pending. PostgreSQL and real HTTP integration pass. No household records have been imported,
+the milestone can be marked complete: the explicit container stop/restart check
+is still pending. PostgreSQL, real HTTP and browser integration pass. No household records have been imported,
 no sibling source has been modified, and no remote deployment has occurred.
