@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="htmx-config" content='{"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"422","swap":true},{"code":"[45]..","swap":false,"error":true}]}' />
+    <title>Foundation evaluation · Homebase</title>
+    <script src="/vendor/htmx.min.js" defer></script>
+</head>
+<body>
+<main>
+    <h1>Homebase foundation</h1>
+    <p>This local evaluation checks sign-in, templates, form validation, persistence, and background work. Product design starts in Milestone 1.</p>
+    {{template "profile" .}}
+    <p>Last background heartbeat: <output>{{.Heartbeat}}</output></p>
+    <form method="post" action="/logout">{{csrfField}}<button type="submit">Sign out</button></form>
+</main>
+</body>
+</html>
+
+{{define "profile"}}
+<section id="profile" aria-label="Account name">
+    <h2>Your account</h2>
+    <form method="post" action="/foundation/profile" hx-post="/foundation/profile" hx-target="#profile" hx-swap="outerHTML">
+        {{csrfField}}
+        <p><label>Name <input name="name" value="{{old "name" .Name}}" autocomplete="name" maxlength="80" aria-describedby="name-error" required></label></p>
+        <p id="name-error" role="alert">{{error "name"}}</p>
+        <button type="submit">Save name</button>
+        {{if .Saved}}<p role="status">Name saved.</p>{{end}}
+    </form>
+</section>
+{{end}}

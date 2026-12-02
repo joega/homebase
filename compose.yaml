@@ -1,0 +1,72 @@
+name: homebase
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: homebase
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-homebase}
+      POSTGRES_DB: homebase
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U homebase -d homebase"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  migrate:
+    build: .
+    image: homebase:local
+    env_file: .env
+    environment: &app-environment
+      DATABASE_URL: postgres://homebase:${POSTGRES_PASSWORD:-homebase}@db:5432/homebase?sslmode=disable
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "8000"
+    command: ["migrate", "--force"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: homebase:local
+    build: .
+    env_file: .env
+    environment: *app-environment
+    ports:
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    image: homebase:local
+    env_file: .env
+    environment: *app-environment
+    command: ["queue:work"]
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 90s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  scheduler:
+    image: homebase:local
+    env_file: .env
+    environment: *app-environment
+    command: ["schedule:work"]
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  postgres-data:

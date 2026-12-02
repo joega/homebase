@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+!.env.testing.example
+/bin/
+/storage/
+/node_modules/
+/coverage.out
+*.test
+*.log
+.DS_Store
+/.aws/

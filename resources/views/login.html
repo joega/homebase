@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in · Homebase</title>
+</head>
+<body>
+<main>
+    <h1>Homebase</h1>
+    <p>Framework evaluation. The household interface is being built.</p>
+    <form method="post" action="/login">
+        {{csrfField}}
+        <p><label>Email <input type="email" name="email" autocomplete="username" value="{{old "email"}}" required></label></p>
+        {{with error "email"}}<p role="alert">{{.}}</p>{{end}}
+        <p><label>Password <input type="password" name="password" autocomplete="current-password" required></label></p>
+        {{with error "password"}}<p role="alert">{{.}}</p>{{end}}
+        <button type="submit">Sign in</button>
+    </form>
+</main>
+</body>
+</html>

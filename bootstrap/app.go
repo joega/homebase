@@ -1,0 +1,32 @@
+package bootstrap
+
+import (
+	laravel "go.laravel.com"
+	"go.laravel.com/auth"
+	"go.laravel.com/config"
+	"go.laravel.com/db"
+	"go.laravel.com/db/postgres"
+	"go.laravel.com/db/sqlite"
+
+	"app/commands"
+	"app/database/migrations"
+	"app/jobs"
+	"app/models"
+	"app/resources"
+	"app/routes"
+)
+
+func Options() laravel.Options {
+	return laravel.Options{
+		Routes: laravel.Routes{Web: routes.Web, Health: "/up"},
+		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			m.Web.Append(auth.Session[models.User]{})
+		},
+		Views:      resources.Views,
+		Drivers:    []db.Driver{postgres.Driver, sqlite.Driver},
+		Migrations: migrations.All,
+		Commands:   append(commands.All, &commands.CreateUser{}),
+		Schedule:   commands.Schedule,
+		Jobs:       jobs.All,
+	}
+}

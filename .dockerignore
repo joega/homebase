@@ -1,0 +1,12 @@
+.git
+.agents
+.codex
+.aws
+.env
+.env.*
+bin
+storage
+node_modules
+coverage.out
+docs
+*.log

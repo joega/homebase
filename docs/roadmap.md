@@ -1,0 +1,122 @@
+# Homebase roadmap
+
+## Product decisions
+
+Homebase is a new Laravel Go version of Home HQ. It runs on a home server over
+LAN/private VPN. The first usable release includes Today, weather, sports,
+calendar, chores, shopping, people and device preferences. Notes, cookbook,
+media/Spotify and further integrations follow later. This repository is separate
+from the legacy application; existing household data remains untouched.
+
+Use Go templates and htmx, PostgreSQL, database-backed queues/cache and separate
+web/worker/scheduler processes. Pin Laravel while its Go implementation is beta.
+Keep provider requests centralized and snapshots shared across all devices.
+
+Household settings, people, authenticated accounts and named devices are separate
+concepts. An avatar selector provides attribution, not permission. Approved
+shared displays can receive ordinary household capabilities without admin rights.
+
+## Milestones
+
+| Milestone | Outcome | Status |
+| --- | --- | --- |
+| 0 Foundation | Pinned framework, templates/fragments, forms/validation/CSRF, sign-in, PostgreSQL, queue/scheduler, restart/build evidence | Core checks pass; browser/container gates pending |
+| 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | Planned |
+| 2 Weather | Shared validated ten-day forecasts, site-inspired browser UI, independent official alerts/AQ, observed US radar, Today summary | Planned |
+| 3 Sports | Following, eight leagues, scores, supported standings, game details, schedules, Today summary | Planned |
+| 4 Household tools | Calendar/recurrence, chores/history/charts, shopping/stores and integrated Today summaries | Planned |
+| 5 Migration and pilot | Dry-run importer, reconciliation, restore rehearsal, home-server deployment, physical-device pilot | Planned |
+| 6 Cutover | Final backup/import, verified data, device homepage changes and recovery procedure | Planned |
+
+## First-release detail
+
+Today combines current weather and important alerts, household agenda, due
+chores, shopping summaries and favorite-team games. Each summary leads to a
+focused section. Phone layouts favor quick actions; shared displays favor a
+readable overview; personal views may emphasize preferences without changing
+shared records.
+
+Weather starts with current/hourly/ten-day forecasts, units, precipitation, wind,
+UV, sunrise/sunset, current AQ, official US alerts and demand-loaded observed US
+radar. Forecast maps, outdoor planning, forecast comparisons and push
+notifications are later work. Animation is optional and requires a static
+fallback and real-frame performance evidence.
+
+Sports includes favorites/followed leagues, live/upcoming/completed games,
+standings where supported, game details and team schedules. Native desktop
+notifications and the ticker are later work. Provider failures are scoped by
+league; an unavailable feed never becomes a confirmed empty schedule.
+
+Calendar preserves existing local recurrence and views. Chores preserve
+completion idempotence, reopening and retained credit. Shopping preserves
+stores, quantities, attribution and scoped clearing. Cross-device edits must not
+silently overwrite newer changes.
+
+## Execution
+
+The lead integrates changes and owns shared contracts. Delegate independent
+audits, provider work, tests and review with explicit file ownership. Establish
+the shell and snapshot contracts before parallel weather/sports implementation.
+Do not launch every milestone at once. Complete and verify runnable slices,
+update the active plan and continue within authorized scope.
+
+## Migration contract
+
+Import from a consistent read-only SQLite snapshot into new PostgreSQL entities.
+Do not call legacy `dashboard.Open`, which performs migrations. Detect source
+schema variants and reject unsupported versions without changing either source
+or target. Preserve source identities/mappings, stable entry keys, occurrence
+dates, completer/assignee distinction, historical snapshots and archived links.
+
+Dry-run reports reconcile counts, relationships, representative records, blob
+hashes and retained chore totals. Repeating the same import must not duplicate
+records; changing snapshots needs an explicit reconciliation policy. A failed
+import rolls back. Preserve the complete backup, including deferred modules;
+integration credentials need explicit later handling.
+
+During pilot use separate disposable data. At cutover pause old writes, take a
+fresh consistent backup, import/verify and switch devices. Deferred sections can
+remain available read-only in the legacy app. Rollback after new writes requires
+reconciliation; pointing back to an old database alone would lose changes.
+
+## Decision log
+
+- 2026-12-02: User selected Laravel Go; retain Go templates/htmx and build alongside Home HQ.
+- 2026-12-02: User selected home-server LAN/private-VPN access and first release with Today, weather, sports, calendar, chores and shopping.
+- 2026-12-02: Use `../a-weather-site` as the primary weather reference, replacing the initial native-app-first approach. Its live browser scope is forecasts/basic metrics; use native Go sources secondarily for advanced missing integrations.
+- 2026-12-02: Use the available Laravel Go v0.1.0 starter/module for M0 because the CLI download cannot resolve GitHub in this session. Preserve upstream licensing and verify APIs against bundled module docs.
+- 2026-12-02: M0 uses a plain local/test diagnostic page. M1 owns product visual design, device behavior and the real Today surface.
+- 2026-12-02: User requested frequent commits. Checkpoint each verified slice. Initial session restrictions required host-terminal setup; filesystem and network access were subsequently restored so the lead can commit directly.
+
+## Latest verification
+
+The foundation passes formatting, vet, SQLite feature tests, binary build and
+Compose configuration validation. Host-run PostgreSQL feature tests and the
+real HTTP/scheduler/worker integration test also pass. Actual browser JavaScript
+and container build/lifecycle checks remain open, so M0 is not marked complete.
+
+## Source audit findings
+
+Legacy migration entities: people/photos; split event/chore/shopping entries;
+completions; retained chore history; entry activity; stores; preferences and
+classified settings. `entry_key` is durable identity because SQLite row IDs can
+be reused. Historical credit can outlive its chore. Recurring cycles use
+household dates; one-time chores use `once`. Charts count retained credit, not
+audit activity. Unknown authors and times remain unknown.
+
+Recurrence reference cases include inclusive bounds, Monday-anchored custom
+weeks, month-end clamping, local wall-clock time and skipped nonexistent DST
+times. Preserve fixtures from legacy recurrence/profile/chore/chart/store tests.
+
+The weather site supplies plain ES modules, safe DOM rendering, canonical-unit
+normalization, hourly/day selection, timezone and DST labels, city search,
+optional WebGL atmosphere, responsive CSS and browser tests. Replace its
+per-browser provider fetching/session cache with shared server jobs and durable
+snapshots. Its age/coverage/race tests are reusable contracts. Browser component
+lifecycles must support htmx teardown/reinitialization without duplicate work.
+
+Weather freshness remains an explicit M2 decision: the site allows some
+six-hour stale forecast fallback; Home HQ expires current conditions after two
+hours. Do not silently equate the two. Official alerts and AQ remain independent
+of forecast failures. Native radar controllers cannot be shared unchanged across
+concurrent browsers.

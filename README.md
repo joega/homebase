@@ -1,0 +1,124 @@
+# Homebase
+
+A new version of Home HQ for the whole household, built with Laravel Go,
+server-rendered templates, htmx and PostgreSQL. It will run on a home server,
+reachable over the LAN and private VPN, with layouts for shared displays,
+computers and phones.
+
+Development has started with **Milestone 0: framework evaluation**. The current
+app provides local account provisioning, session sign-in/out, an authenticated
+template/htmx form and a scheduler-to-worker heartbeat. It is not yet the
+household dashboard. The diagnostic `/foundation` page is registered only in
+`local` and `testing` environments.
+
+## Development setup
+
+Requires Go 1.27+ and Docker Compose for local PostgreSQL. Laravel Go is pinned
+to `go.laravel.com v0.1.0`. No Node build is required for this foundation.
+
+```sh
+cp .env.example .env
+go mod download
+go run . key:generate
+docker compose up -d db
+go run . migrate
+go run . homebase:user
+go run .
+```
+
+Skip copying `.env` if it already exists. Keep its generated key private. The
+account command prompts for name, email and a password of at least 12 characters
+and at most 72 UTF-8 bytes; it never takes passwords as command-line arguments.
+There is no public registration endpoint. Roles and display pairing arrive in M1.
+
+Open <http://localhost:8000>, sign in, and save your name. The form works as a
+normal HTML form and as an htmx fragment. Invalid htmx submissions return a `422`
+form with field errors. The vendored htmx script is served from this origin.
+
+Run these in separate terminals to exercise background work:
+
+```sh
+go run . queue:work
+go run . schedule:work
+```
+
+The scheduler queues a heartbeat every minute; the worker records its execution
+time in the database cache. Reload `/foundation` to see the last heartbeat. For
+an immediate dispatch, run `go run . homebase:heartbeat`. Dispatch alone does
+not claim that the worker executed the job. The heartbeat expires after ten
+minutes.
+
+The development database listens only on `127.0.0.1:54329`, with the example
+local credentials in `.env.example`. These are development defaults. Do not
+reuse them for an exposed deployment. The Compose web port is also loopback-only;
+LAN/VPN addressing and HTTPS configuration belong to the deployment milestone.
+
+## Checks
+
+```sh
+make check
+make build
+docker compose config --quiet
+```
+
+Default feature tests use isolated in-memory SQLite, memory sessions/cache and
+fake or synchronous side effects. They override `DATABASE_URL`, so the normal
+household database is not used by the default test run.
+
+To verify the deployment database driver, use a dedicated test connection. The
+role needs permission to create Laravel's numbered test databases:
+
+```sh
+TEST_DATABASE_URL='postgres://homebase:homebase@127.0.0.1:54329/homebase_test?sslmode=disable' make test-postgres
+```
+
+The host-run integration check also creates a temporary scratch database and
+uses real HTTP, sessions, migrations, scheduler and worker application instances:
+
+```sh
+TEST_DATABASE_URL='postgres://homebase:homebase@127.0.0.1:54329/homebase_test?sslmode=disable' make test-integration
+```
+
+It requires socket access and a database URL whose name ends in `_test`. It
+creates a randomly named `homebase_m0_*` database and drops that scratch database
+on cleanup. No household database is used. This check is opt-in because sandboxed
+sessions may deny both PostgreSQL connections and local HTTP listeners.
+
+Read the exact framework documentation installed for this app:
+
+```sh
+sh scripts/framework-docs.sh
+```
+
+## Container evaluation
+
+After preparing `.env`, build and start the stack:
+
+```sh
+docker compose up --build -d
+docker compose run --rm web homebase:user
+docker compose logs web worker scheduler
+```
+
+The migration service must complete before web, worker and scheduler start.
+PostgreSQL data is kept in the named `postgres-data` volume. A volume is not a
+backup; backup and restore verification is required before household cutover.
+The Go binary embeds templates and time-zone data; static assets accompany it.
+Docker image tags and the full container lifecycle require runtime verification
+as recorded in the active plan.
+
+## Sources and scope
+
+- `../home-dashboard`: household workflows, recurrence/history rules and migration reference.
+- `../sportray`: scores, standings, schedules, provider normalization and refresh behavior.
+- `../a-weather-site`: primary weather UI and browser interaction reference.
+- `../a-weather-app`: secondary native Go source for advanced weather integrations absent from the site.
+
+The weather website has live forecasts and basic metrics. Its radar, air-quality
+and official-alert demonstrations are native-app media, not existing live web
+integrations. Those features need explicit server/browser implementation here.
+
+The [roadmap](docs/roadmap.md) records scope and milestones; the
+[foundation plan](docs/plans/000-foundation.md) records the current work and
+verification evidence. Adapted assets and starter code retain their
+[third-party notices](THIRD_PARTY_NOTICES.md).
