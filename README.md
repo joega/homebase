@@ -5,10 +5,12 @@ server-rendered templates, htmx and PostgreSQL. It will run on a home server,
 reachable over the LAN and private VPN, with layouts for shared displays,
 computers and phones.
 
-The foundation is verified, and the first household setup slice is available.
+The foundation, household setup and people/settings slices are available.
 An explicitly provisioned administrator can name the home, select its time zone
 and optionally create a separate household profile. Members can sign in to the
-shared homepage. The calendar, lists and provider sections are still being built;
+shared homepage, browse people and choose attribution for their browser session.
+Administrators can edit household settings and add, rename or archive people.
+The calendar, lists and provider sections are still being built;
 the current home state does not invent live data.
 
 The diagnostic `/foundation` page remains available only in `local` and
@@ -42,6 +44,15 @@ setup. The browser suggests its time zone, which you can change before saving.
 Without JavaScript, the form defaults to UTC and remains usable. A member sees
 a setup-pending page until an administrator completes setup. Competing setup
 requests cannot create multiple households or partially linked profiles.
+
+After updating an existing checkout, run `go run . migrate` and restart the web
+process to use new embedded views. Open **People** or **Household settings** from
+the signed-in navigation. Simultaneous edits return a conflict with your draft
+retained; load the saved version explicitly before editing again. Archiving a
+person preserves their identity, account link and history, while excluding them
+from new attribution choices. The **Attributing to** selector affects this browser
+session only and never changes the signed-in account's permissions. Selecting
+Household explicitly keeps attribution neutral even for a linked account.
 
 For the original evaluation, visit `/foundation` and save your account name.
 That form works as normal HTML and as an htmx fragment. Invalid htmx submissions

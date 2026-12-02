@@ -1,0 +1,18 @@
+{{template "layout" .}}
+{{define "title"}}Choose attribution · Homebase{{end}}
+{{define "content"}}
+<section class="settings-flow">
+    <p class="eyebrow">A personal touch</p><h1>Who’s using Homebase?</h1>
+    <p class="lead">Choose a person for attribution in this browser session.</p>
+    <p class="field-help">You remain signed in as {{with user}}{{.Name}}{{end}}. Your account permissions stay the same.</p>
+    {{if .Invalid}}<p class="notice conflict" role="alert">That person is no longer available. Choose an active person or Household.</p>{{end}}
+    <form method="post" action="/attribution">
+        {{csrfField}}
+        <fieldset class="person-options"><legend class="visually-hidden">Attribute actions to</legend>
+            <label><input type="radio" name="person_id" value="0"{{if eq .Selected 0}} checked{{end}}> <span>Household<small>No individual attribution</small></span></label>
+            {{range .People}}<label><input type="radio" name="person_id" value="{{.ID}}"{{if eq $.Selected .ID}} checked{{end}}> <span>{{.Name}}</span></label>{{end}}
+        </fieldset>
+        <button type="submit" class="primary-button">Use this choice</button>
+    </form>
+</section>
+{{end}}

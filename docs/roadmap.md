@@ -21,7 +21,7 @@ shared displays can receive ordinary household capabilities without admin rights
 | Milestone | Outcome | Status |
 | --- | --- | --- |
 | 0 Foundation | Pinned framework, templates/fragments, forms/validation/CSRF, sign-in, PostgreSQL, queue/scheduler, restart/build evidence | Complete |
-| 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | M1a complete; people/settings, devices and Today composition next |
+| 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | M1a/M1b complete; devices and Today composition next |
 | 2 Weather | Shared validated ten-day forecasts, site-inspired browser UI, independent official alerts/AQ, observed US radar, Today summary | Planned |
 | 3 Sports | Following, eight leagues, scores, supported standings, game details, schedules, Today summary | Planned |
 | 4 Household tools | Calendar/recurrence, chores/history/charts, shopping/stores and integrated Today summaries | Planned |
@@ -106,6 +106,17 @@ retained validation, setup persistence, member denial and long-name wrapping.
 The running Docker stack was built for M0; using M1a in containers requires a
 normal rebuild/migration. No M1 household has been created in the real local
 database by the agent; browser checks used disposable fixtures.
+
+M1b adds administrator household settings and people add/rename/archive, member
+reads and browser-session attribution separate from account permissions. Stale
+edits return `409` with retained drafts and explicit recovery. Archival retains
+IDs, account links and history. SQLite/PostgreSQL suites, real independent-pool
+concurrency/forward migration tests, build and Compose validation pass.
+Playwright checks pass at 1280×900, 390×844 and 1024×600, including two-tab
+conflicts, untouched dirty-form focus, selection persistence, archive fallback
+and member denial. Independent review found no blocker. Container rebuild for
+these slices and physical-frame validation are not claimed. Device approval and
+preferences are the next bounded slice; full Today composition follows.
 
 ## Source audit findings
 

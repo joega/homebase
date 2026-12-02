@@ -49,6 +49,26 @@ until those modules have real destinations. The checkbox retains native input
 semantics with explicit visual styling. Screenshots and temporary browser
 fixtures stay outside committed source.
 
+## People/settings extension verification
+
+M1b extends the accepted system to ordinary household administration screens;
+no new visual identity or generated bitmap UI is introduced. Checked real
+rendered screenshots with `view_image` at 1280×900, 390×844 and 1024×600 viewport
+sizes (full-page captures where scrolling is needed).
+
+| Comparison | Result |
+| --- | --- |
+| Palette/surfaces | Same warm paper, sky margin, forest ink and terracotta action. Paper now contains the final section's spacing on tall pages. |
+| Typography | Local Lora headings and Inter controls; administration headings use a compact 40px/32px scale. |
+| Composition | Open centered column, thin row separators, clear people action; no additional nested card scaffolding. |
+| Controls/copy | Real labeled inputs/radios, explicit save/archive actions and retained-draft conflict notice with recovery link. |
+| Account/person distinction | Signed-in account stays in the header; separate attribution navigation and selector explains its scope. |
+| Responsive behavior | Navigation wraps on phones, action stacks, names can wrap, frame uses normal scrolling; no horizontal overflow or content outside the shell. |
+
+The three working destinations are now linked. Full module navigation still
+waits for real module screens. No material mismatch with the approved shared
+system remains; physical frame/browser support is a later pilot check.
+
 ## Generation prompt
 
 Create a high-fidelity complete desktop app screenshot design concept for

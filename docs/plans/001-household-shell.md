@@ -95,8 +95,66 @@ use the approved shared typography, palette, controls and spacing.
 
 ## Outcomes
 
-M1a is complete: backend, HTTP and product browser checks pass, independent
-review fixes are verified, and separate backend/UI commits are integrated into
-`main`. People/settings editing,
-device approval and the full Today composition remain subsequent M1 slices;
+M1a and M1b are complete: backend, HTTP and product browser checks pass,
+independent review fixes are verified, and separate backend/UI commits are
+integrated into `main`. Device approval and the full Today composition remain
+subsequent M1 slices;
 the whole M1 milestone is not complete.
+
+## M1b contract
+
+- Administrators edit household name/time zone with the saved version. Updates
+  compare that version atomically and increment it; stale submissions return
+  `409` with the submitted draft intact and an explicit link to load saved data.
+- People have stable IDs and a forward-migrated positive version. Administrators
+  add/rename/archive; members read. Archive retains the row, account link and
+  historical attribution, excludes it from new selection and cannot change an
+  account's role. Rename and archive compare the same saved version.
+- Browser-session attribution is an explicit person selection, separate from
+  the signed-in account. An active linked profile is the initial default; an
+  explicit Household selection is neutral. Missing/archived selections fall
+  back to Household, never another person. Selecting cannot change permissions.
+- Forms use ordinary HTML submissions in this slice; there is no background
+  refresh or automatic retry over open drafts. Device approvals remain M1c.
+- Domain/migration and independent PostgreSQL concurrency coverage are delegated
+  with separate file ownership; the lead owns handlers, navigation, UI and QA.
+
+## M1b acceptance
+
+- [x] Administrator-only mutations; member reads; guest/session/CSRF protection.
+- [x] Validated settings/people persist; stale edits preserve saved data and draft.
+- [x] Archival preserves IDs/account links and excludes new attribution selection.
+- [x] Person selection persists in session and never grants account authority.
+- [x] SQLite, PostgreSQL, independent-pool concurrency, vet and build pass.
+- [x] Desktop/phone/frame viewport browser flows and independent review pass.
+
+## M1b verification
+
+- 2026-12-02: Domain checkpoint `247fd4c` adds versioned household edits, stable
+  people management and a forward person-version migration. Independent review
+  found no blocking domain, HTTP, permission or attribution issue.
+- `make check`, PostgreSQL feature tests, full real PostgreSQL integration,
+  `make build` and `docker compose config --quiet` pass. Real independent pools
+  prove one winner/one conflict for competing household edits and person rename
+  versus archive. Real M1a-to-M1b migration retains profile/account relationships.
+  A test initially assumed generated person ID 1; PostgreSQL exposed it and all
+  generated person paths now derive their real fixture IDs.
+- Browser plugin not available; regular Playwright with system Chromium checks
+  a disposable PostgreSQL-backed app at a random localhost port. Desktop
+  1280×900, phone 390×844 and frame viewport 1024×600 pass page/content/overlay,
+  console, screenshot and interaction checks. Frame content uses normal scrolling;
+  this is not physical-device compatibility evidence.
+- Browser flow: sign in → people → add/rename → settings validation → two-tab
+  settings conflict/recovery → two-tab person conflict/recovery → member read
+  and mutation denial → session person selection → archive → neutral fallback →
+  explicit Household selection despite linked administrator → sign out. The
+  untouched dirty form retains its value and focus while another tab saves.
+  No unexpected console warnings/errors remain; three HTTP validation/conflict
+  console messages are expected. Feature tests additionally prove sign-in account
+  switching clears selection and keeps linked defaults separate from permissions.
+- Visual review retained the approved paper/sky palette, local Lora/Inter and
+  real controls. Fixed collapsed section spacing escaping the paper shell;
+  reran the complete browser flow after the CSS fix. Fixtures/secrets/scripts
+  remain outside Git and disposable servers/databases are cleaned up.
+- M1c device approval/preferences is next. Full Today/provider summaries remain
+  later; no actual household database was inspected or changed for these checks.

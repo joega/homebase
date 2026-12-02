@@ -7,7 +7,9 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/db/sqlite"
+	"go.laravel.com/web"
 
+	"app/attribution"
 	"app/commands"
 	"app/database/migrations"
 	"app/jobs"
@@ -21,6 +23,7 @@ func Options() laravel.Options {
 		Routes: laravel.Routes{Web: routes.Web, Health: "/up"},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 			m.Web.Append(auth.Session[models.User]{})
+			m.Web.Append(web.MiddlewareFunc(attribution.Share))
 		},
 		Views:      resources.Views,
 		Drivers:    []db.Driver{postgres.Driver, sqlite.Driver},

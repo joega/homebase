@@ -23,6 +23,12 @@
         </div>
         {{end}}
     </header>
+    {{if shared "householdReady"}}
+    <nav class="household-nav" aria-label="Household">
+        <div><a href="/">Home</a><a href="/people">People</a><a href="/settings/household">Household settings</a></div>
+        {{with shared "attribution"}}<a class="attribution-link" href="/attribution">Attributing to: <strong>{{.Name}}</strong></a>{{end}}
+    </nav>
+    {{end}}
     <main id="main">{{block "content" .}}{{end}}</main>
 </div>
 </body>

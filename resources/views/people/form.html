@@ -1,0 +1,19 @@
+{{template "layout" .}}
+{{define "title"}}{{if .ID}}Person{{else}}Add person{{end}} · Homebase{{end}}
+{{define "content"}}
+<section class="settings-flow">
+    <a class="back-link" href="/people">← People</a>
+    <h1>{{if .Archived}}Archived person{{else if .ID}}A person at home{{else}}Add a person{{end}}</h1>
+    <p class="lead">{{if .Archived}}Their identity and past contributions are kept.{{else}}A household identity for plans, chores and shared lists.{{end}}</p>
+    {{if .Conflict}}<div class="notice conflict" role="alert"><strong>Your changes haven’t been saved.</strong><p>This person was changed or archived while you were editing. Your draft is below. Copy anything you want to keep, then <a href="/people/{{.ID}}">load the saved person</a>.</p></div>{{end}}
+    {{if and .CanManage (not .Archived)}}
+    <form method="post" action="/people{{if .ID}}/{{.ID}}{{end}}" class="stacked-form">
+        {{csrfField}}{{if .ID}}{{methodField "PATCH"}}{{end}}<input type="hidden" name="version" value="{{.Version}}">
+        {{with error "version"}}<p class="field-error" role="alert">{{.}}</p>{{end}}
+        <div class="field"><label for="person-name">Name</label><input id="person-name" name="name" value="{{.Name}}" maxlength="80" autocomplete="off" required aria-describedby="name-error"{{if error "name"}} aria-invalid="true"{{end}}><span class="field-error" id="name-error" role="alert">{{error "name"}}</span></div>
+        <button class="primary-button" type="submit"{{if .Conflict}} disabled{{end}}>{{if .ID}}Save person{{else}}Add person{{end}}</button>
+    </form>
+    {{if and .ID (not .Conflict)}}<section class="archive-section" aria-labelledby="archive-heading"><h2 id="archive-heading">Archive this person</h2><p class="field-help">Removes them from new attribution choices. Keeps their identity, account link and history. Their sign-in access stays the same.</p><form method="post" action="/people/{{.ID}}/archive">{{csrfField}}<input type="hidden" name="version" value="{{.Version}}"><input type="hidden" name="name" value="{{.Name}}"><button type="submit" class="secondary-button">Archive person</button></form></section>{{end}}
+    {{else}}<dl class="settings-details"><dt>Name</dt><dd>{{.Name}}</dd><dt>Status</dt><dd>{{if .Archived}}Archived{{else}}Active{{end}}</dd></dl>{{end}}
+</section>
+{{end}}

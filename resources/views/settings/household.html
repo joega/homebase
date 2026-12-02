@@ -1,0 +1,23 @@
+{{template "layout" .}}
+{{define "title"}}Household settings · Homebase{{end}}
+{{define "content"}}
+<section class="settings-flow">
+    <p class="eyebrow">Your shared home</p>
+    <h1>Household settings</h1>
+    <p class="lead">A name to come home to. One time zone for your household.</p>
+    {{with .Status}}<p class="notice" role="status">{{.}}</p>{{end}}
+    {{if .Conflict}}<div class="notice conflict" role="alert"><strong>Your changes haven’t been saved.</strong><p>Someone changed these settings while you were editing. Your draft is below. Copy anything you want to keep, then <a href="/settings/household">load the saved settings</a>.</p></div>{{end}}
+    {{if .CanManage}}
+    <form method="post" action="/settings/household" class="stacked-form">
+        {{csrfField}}{{methodField "PATCH"}}<input type="hidden" name="version" value="{{.Version}}">
+        {{with error "version"}}<p class="field-error" role="alert">{{.}}</p>{{end}}
+        <div class="field"><label for="home-name">Home name</label><input id="home-name" name="name" value="{{.Name}}" maxlength="80" required aria-describedby="name-error"{{if error "name"}} aria-invalid="true"{{end}}><span id="name-error" class="field-error" role="alert">{{error "name"}}</span></div>
+        <div class="field"><label for="home-timezone">Home time zone</label><input id="home-timezone" name="timezone" value="{{.Timezone}}" list="home-timezones" required aria-describedby="timezone-help timezone-error"{{if error "timezone"}} aria-invalid="true"{{end}}><p class="field-help" id="timezone-help">For example, America/New_York or UTC. Applies across your home.</p><span id="timezone-error" class="field-error" role="alert">{{error "timezone"}}</span></div>
+        <datalist id="home-timezones"><option value="America/New_York"><option value="America/Chicago"><option value="America/Denver"><option value="America/Los_Angeles"><option value="Europe/London"><option value="UTC"></datalist>
+        <button type="submit" class="primary-button"{{if .Conflict}} disabled{{end}}>Save settings</button>
+    </form>
+    {{else}}
+    <dl class="settings-details"><dt>Home name</dt><dd>{{.Name}}</dd><dt>Home time zone</dt><dd>{{.Timezone}}</dd></dl><p class="field-help">An administrator can change household settings.</p>
+    {{end}}
+</section>
+{{end}}
