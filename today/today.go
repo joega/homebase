@@ -75,19 +75,21 @@ func Assess(snapshot Snapshot, now time.Time, zone *time.Location) Status {
 }
 
 type Hour struct {
+	Icon        string
 	Time        string
 	Temperature string
 }
 
 type Weather struct {
-	Snapshot    Snapshot
-	Location    string
-	Temperature string
-	Conditions  string
-	FeelsLike   string
-	High        string
-	Low         string
-	Hours       []Hour
+	Icon, ModelTime, RetrievedAt string
+	Snapshot                     Snapshot
+	Location                     string
+	Temperature                  string
+	Conditions                   string
+	FeelsLike                    string
+	High                         string
+	Low                          string
+	Hours                        []Hour
 }
 
 type Event struct {
@@ -113,7 +115,18 @@ type Game struct {
 	AwayTone string
 }
 
+type AlertItem struct {
+	Event, Headline, Severity string
+	ExpiresAtMillis           int64
+}
+type AlertSummary struct {
+	FreshUntil, ExpiresAt   int64
+	State, Message, Checked string
+	Items                   []AlertItem
+}
+
 type Summaries struct {
+	Alerts           AlertSummary
 	Weather          Weather
 	AgendaSnapshot   Snapshot
 	Events           []Event
@@ -128,6 +141,8 @@ type Summaries struct {
 // Page is the Today read model. Unavailable source payloads are omitted here,
 // rather than sent to the browser and hidden using presentation rules.
 type Page struct {
+	AsOfMillis     int64
+	Alerts         AlertSummary
 	Name           string
 	Date           string
 	Time           string
@@ -158,13 +173,16 @@ func Compose(name, timezone string, now time.Time, summaries Summaries) (Page, e
 	}
 	local := now.In(zone)
 	page := Page{
-		Name: name, Date: local.Format("Monday, January 2"), Time: local.Format("3:04 PM"), Timezone: timezone,
+		AsOfMillis: now.UnixMilli(),
+		Alerts:     summaries.Alerts,
+		Name:       name, Date: local.Format("Monday, January 2"), Time: local.Format("3:04 PM"), Timezone: timezone,
 		WeatherStatus:  Assess(summaries.Weather.Snapshot, now, zone),
 		AgendaStatus:   Assess(summaries.AgendaSnapshot, now, zone),
 		ChoresStatus:   Assess(summaries.ChoresSnapshot, now, zone),
 		ShoppingStatus: Assess(summaries.ShoppingSnapshot, now, zone),
 		SportsStatus:   Assess(summaries.SportsSnapshot, now, zone),
 	}
+	page.Alerts.Items = slices.Clone(summaries.Alerts.Items)
 	if page.WeatherStatus.ShowData {
 		page.Weather = summaries.Weather
 		page.Weather.Hours = slices.Clone(summaries.Weather.Hours)

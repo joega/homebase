@@ -31,7 +31,7 @@ func Demo(scenario string) (Page, error) {
 		Weather: Weather{
 			Snapshot: weather, Location: "Boston", Temperature: "42°", Conditions: "Partly cloudy",
 			FeelsLike: "38°", High: "46°", Low: "34°",
-			Hours: []Hour{{"10 AM", "42°"}, {"11 AM", "44°"}, {"12 PM", "46°"}, {"1 PM", "45°"}},
+			Hours: []Hour{{Time: "10 AM", Temperature: "42°"}, {Time: "11 AM", Temperature: "44°"}, {Time: "12 PM", Temperature: "46°"}, {Time: "1 PM", Temperature: "45°"}},
 		},
 		AgendaSnapshot: household,
 		Events: []Event{

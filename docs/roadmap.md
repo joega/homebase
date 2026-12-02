@@ -22,7 +22,7 @@ shared displays can receive ordinary household capabilities without admin rights
 | --- | --- | --- |
 | 0 Foundation | Pinned framework, templates/fragments, forms/validation/CSRF, sign-in, PostgreSQL, queue/scheduler, restart/build evidence | Complete |
 | 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | Complete |
-| 2 Weather | Shared validated ten-day forecasts, site-inspired browser UI, independent official alerts/AQ, observed US radar, Today summary | Planned |
+| 2 Weather | Shared validated ten-day forecasts, site-inspired browser UI, independent official alerts/AQ, observed US radar, Today summary | In progress — active plan `002-weather.md` |
 | 3 Sports | Following, eight leagues, scores, supported standings, game details, schedules, Today summary | Planned |
 | 4 Household tools | Calendar/recurrence, chores/history/charts, shopping/stores and integrated Today summaries | Planned |
 | 5 Migration and pilot | Dry-run importer, reconciliation, restore rehearsal, home-server deployment, physical-device pilot | Planned |
@@ -92,6 +92,8 @@ reconciliation; pointing back to an old database alone would lose changes.
 - 2026-12-02: M1c implemented and verified: durable hashed browser credentials, pending matching-code approval, revocation checked per request, optional attribution capability and independent versioned layout preferences. Today composition remains M1d.
 
 - 2026-12-02: M1d completed against the accepted Today concept. Normal summaries remain honest until M2–M4 connect them; fictional previews are read-only and absent outside local/testing. Section links use real anchors until full module destinations exist.
+
+- 2026-12-02: Started M2 with shared server-owned forecast/alert/AQ snapshots and explicit-demand NOAA observed radar. Chosen freshness/expiry policies are recorded in `docs/plans/002-weather.md`; the site’s six-hour fallback is not inherited.
 
 ## Latest verification
 
@@ -164,8 +166,8 @@ per-browser provider fetching/session cache with shared server jobs and durable
 snapshots. Its age/coverage/race tests are reusable contracts. Browser component
 lifecycles must support htmx teardown/reinitialization without duplicate work.
 
-Weather freshness remains an explicit M2 decision: the site allows some
-six-hour stale forecast fallback; Home HQ expires current conditions after two
-hours. Do not silently equate the two. Official alerts and AQ remain independent
-of forecast failures. Native radar controllers cannot be shared unchanged across
-concurrent browsers.
+M2 explicitly keeps current/forecast hard expiry at two hours, with separately
+supplied model validity and shared refresh/backoff; detailed policies are in the
+active weather plan. The website’s six-hour stale fallback is not inherited.
+Official alerts and AQ remain independent of forecast failures. Native radar
+controllers cannot be shared unchanged across concurrent browsers.

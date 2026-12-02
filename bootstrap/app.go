@@ -18,6 +18,7 @@ import (
 	"app/navigation"
 	"app/resources"
 	"app/routes"
+	"app/services"
 )
 
 func Options() laravel.Options {
@@ -29,6 +30,7 @@ func Options() laravel.Options {
 			m.Web.Append(web.MiddlewareFunc(attribution.Share))
 			m.Web.Append(web.MiddlewareFunc(navigation.Share))
 		},
+		Services:   laravel.BuildServices(services.New),
 		Views:      resources.Views,
 		Drivers:    []db.Driver{postgres.Driver, sqlite.Driver},
 		Migrations: migrations.All,
