@@ -20,8 +20,8 @@ shared displays can receive ordinary household capabilities without admin rights
 
 | Milestone | Outcome | Status |
 | --- | --- | --- |
-| 0 Foundation | Pinned framework, templates/fragments, forms/validation/CSRF, sign-in, PostgreSQL, queue/scheduler, restart/build evidence | Core/browser checks and container startup pass; stop/restart pending |
-| 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | Planned |
+| 0 Foundation | Pinned framework, templates/fragments, forms/validation/CSRF, sign-in, PostgreSQL, queue/scheduler, restart/build evidence | Complete |
+| 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | M1a setup slice in progress in isolated worktree |
 | 2 Weather | Shared validated ten-day forecasts, site-inspired browser UI, independent official alerts/AQ, observed US radar, Today summary | Planned |
 | 3 Sports | Following, eight leagues, scores, supported standings, game details, schedules, Today summary | Planned |
 | 4 Household tools | Calendar/recurrence, chores/history/charts, shopping/stores and integrated Today summaries | Planned |
@@ -94,7 +94,9 @@ The foundation passes formatting, vet, SQLite feature tests, binary build and
 Compose configuration validation. Host-run PostgreSQL feature tests and the
 real HTTP/scheduler/worker integration test also pass. Browser sign-in, htmx
 saves/errors, session recovery and three viewport checks pass. Container build,
-startup and background heartbeat pass; explicit stop/restart remains open.
+startup and background heartbeat pass. After a user-run restart, services were
+observed offline and recovered with a new PostgreSQL start time, fresh heartbeat
+and no failed jobs. M0 is complete; physical-device validation remains in pilot.
 
 ## Source audit findings
 

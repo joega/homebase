@@ -34,7 +34,7 @@ worker must share the database cache in integration evaluation.
 - [x] Full feature suite passes against dedicated PostgreSQL test databases.
 - [x] Real PostgreSQL migrations, scheduler dispatch, separate worker application and real HTTP sessions/forms execute; profile, session and heartbeat survive reopening web. Heartbeat expiry is covered by controlled-clock feature tests; separate OS-process lifecycle is additionally verified with SQLite.
 - [x] Local browser sign-in/form/validation/logout and vendored script loading verified.
-- [ ] Container build/start/stop and fresh-stack migration verified.
+- [x] Container build/start/stop and fresh-stack migration verified.
 - [x] Independent source review fixes integrated: htmx session expiry redirects to login; ordinary validation retains submitted input.
 
 ## Commands
@@ -92,8 +92,12 @@ of terminal output and tracked artifacts.
   exercised `422` was expected. The missing favicon request was fixed.
 - User-run container build/start succeeded. HTTP `/up` and `/login` respond;
   the database queue is empty, no failed jobs exist and the containerized
-  scheduler/worker produced a shared heartbeat. The explicit stop/restart
-  check remains pending.
+  scheduler/worker produced a shared heartbeat.
+- After the user-run stop/restart, database and web endpoints were observed
+  offline and subsequently recovered. PostgreSQL reports a new start time of
+  2026-12-02 20:48:39 UTC; HTTP endpoints respond, the heartbeat is fresh and no
+  failed jobs remain. The requested restart log was not present, so recovery
+  evidence is the observed service transition and shared database state.
 
 ## Discoveries and decisions
 
@@ -111,7 +115,8 @@ of terminal output and tracked artifacts.
 
 ## Outcomes
 
-M0 is in progress. Source is prepared; integration checks remain required before
-the milestone can be marked complete: the explicit container stop/restart check
-is still pending. PostgreSQL, real HTTP and browser integration pass. No household records have been imported,
-no sibling source has been modified, and no remote deployment has occurred.
+M0 is complete. Formatting, vet, build, SQLite/PostgreSQL feature tests, real HTTP
+integration, browser flows and container startup/recovery pass. Browser viewport
+checks are not physical frame validation; that remains a pilot requirement. No
+household records have been imported, no sibling source has been modified and
+no remote deployment has occurred.
