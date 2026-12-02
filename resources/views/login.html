@@ -1,23 +1,14 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" href="data:,">
-    <title>Sign in · Homebase</title>
-</head>
-<body>
-<main>
-    <h1>Homebase</h1>
-    <p>Framework evaluation. The household interface is being built.</p>
-    <form method="post" action="/login">
+{{template "layout" .}}
+{{define "title"}}Sign in · Homebase{{end}}
+{{define "content"}}
+<section class="setup-flow sign-in-flow">
+    <h1>Sign in</h1>
+    <p class="lead">Welcome to your household homepage.</p>
+    <form method="post" action="/login" class="stacked-form">
         {{csrfField}}
-        <p><label>Email <input type="email" name="email" autocomplete="username" value="{{old "email"}}" required></label></p>
-        {{with error "email"}}<p role="alert">{{.}}</p>{{end}}
-        <p><label>Password <input type="password" name="password" autocomplete="current-password" required></label></p>
-        {{with error "password"}}<p role="alert">{{.}}</p>{{end}}
-        <button type="submit">Sign in</button>
+        <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" autocomplete="username" value="{{old "email"}}" required aria-describedby="email-error"{{if error "email"}} aria-invalid="true"{{end}}><p class="field-error" id="email-error" role="alert">{{error "email"}}</p></div>
+        <div class="field"><label for="password">Password</label><input id="password" type="password" name="password" autocomplete="current-password" required aria-describedby="password-error"{{if error "password"}} aria-invalid="true"{{end}}><p class="field-error" id="password-error" role="alert">{{error "password"}}</p></div>
+        <button class="primary-button" type="submit">Sign in</button>
     </form>
-</main>
-</body>
-</html>
+</section>
+{{end}}

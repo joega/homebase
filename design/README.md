@@ -1,12 +1,53 @@
 # Homebase interface concepts
 
 `today-concept-v1.png` is a proposed Today screen generated with the built-in
-Image Gen tool on 2026-12-02. User review is pending. It is a design reference,
+Image Gen tool on 2026-12-02. The user approved this direction. It is a design reference,
 not an application asset or a representation of live household information.
 
 Reference: Home HQ's `docs/screenshots/today.jpg`. The concept preserves its
 household agenda and weather/paper character while adding the planned richer
 weather and sports summaries. It contains fictional demo content.
+
+`setup-concept-v1.png` extends that approved system to first-run setup. The
+implementation uses real HTML controls and locally served Inter/Lora fonts;
+neither concept image is served as application UI. Today composition is a later
+M1 slice; the current home state is intentionally empty after setup.
+
+## Setup concept brief
+
+Built-in Image Gen used the Today concept as its shared-system reference. The
+prompt requested a complete 1280×800-style desktop first-run screen with the
+same pale-blue sky margin, warm paper shell, dark forest ink, terracotta
+controls, Lora-like headings and Inter-like UI text. It specified a compact
+Homebase/house icon header, Alex account label and Sign out; one open centered
+form column without another enclosing card; heading `Set up your home`; sentence
+`Choose a name and the time zone your household uses.`; Home name with
+`e.g. Maple House`; Home time zone with `America/New_York`; checked `Create a
+household profile for me`; helper `You can add everyone else later.`; and a
+`Create home` button. Controls were to have 48px+ targets, restrained chevrons,
+no decorative art, and no module navigation before setup. The generated native
+reference is 1585×992.
+
+## Setup verification ledger
+
+The implemented setup was compared using `view_image` against its reference at
+the reference's 1585×992 capture size (1280px CSS viewport with proportional
+pixel density), plus 390px phone and 1024×600 frame-sized layouts.
+
+| Comparison | Result |
+| --- | --- |
+| Copy and hierarchy | Setup title, description, field labels, profile choice/helper and primary action match. Account name and suggested time zone are real state. |
+| Composition | Same inset shell, compact header and open centered 640px form. Initial excessive vertical offset was reduced. |
+| Typography | Local Lora/Inter, explicit heading/field/control scales; primary button label enlarged to match. |
+| Palette | Paper restored from a cool translucent cast to the reference's warm neutral; blue/cyan margin and quiet warm corner retained. |
+| Controls and icons | Same soft field borders, chevron, house/person outline icons, terracotta action and rounded checkbox with keyboard semantics. |
+| Responsive behavior | Phone layout stacks/wraps without horizontal overflow; frame controls remain accessible by normal scrolling. Long valid household names wrap. |
+
+No material setup mismatch remains. Login, pending, conflict and empty-home
+states extend the same system for required flows; full module navigation waits
+until those modules have real destinations. The checkbox retains native input
+semantics with explicit visual styling. Screenshots and temporary browser
+fixtures stay outside committed source.
 
 ## Generation prompt
 

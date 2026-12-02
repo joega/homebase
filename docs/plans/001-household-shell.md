@@ -22,7 +22,7 @@ small runnable slices and commit each after its checks pass.
 `design/today-concept-v1.png` is the proposed Today direction generated with the
 built-in Image Gen tool using Home HQ's Today screenshot as a style/information
 architecture reference. It is a design reference, never a runtime UI asset.
-User review is pending. It preserves paper/sky surfaces, serif section headings,
+The user approved this direction. It preserves paper/sky surfaces, serif section headings,
 compact navigation, an agenda, household summaries and a sports strip. Sample
 content must remain explicitly labeled demo data. Setup/login/empty states will
 use the approved shared typography, palette, controls and spacing.
@@ -55,16 +55,16 @@ use the approved shared typography, palette, controls and spacing.
 
 - [x] Migration preserves M0 accounts and defaults them to member.
 - [x] Local CLI administrator provisioning is explicit and password-safe.
-- [ ] Guests cannot read or mutate setup; members cannot administer it.
-- [ ] Valid setup persists one household and only the requested person/link.
-- [ ] Invalid names/time zones and repeated setup cannot change saved records.
-- [ ] Forged account/role/person fields never elevate permissions.
+- [x] Guests cannot read or mutate setup; members cannot administer it.
+- [x] Valid setup persists one household and only the requested person/link.
+- [x] Invalid names/time zones and repeated setup cannot change saved records.
+- [x] Forged account/role/person fields never elevate permissions.
 - [x] Competing real PostgreSQL setup calls yield one winner, one conflict and
   no orphan profiles or partial writes.
-- [ ] SQLite feature suite, PostgreSQL suite, real integration, vet and build pass.
-- [ ] Login/setup/empty-home flow passes real browser checks at desktop, phone
+- [x] SQLite feature suite, PostgreSQL suite, real integration, vet and build pass.
+- [x] Login/setup/empty-home flow passes real browser checks at desktop, phone
   and frame sizes. Product UI is checked against the approved concept/system.
-- [ ] Domain and HTTP/UI slices receive independent review and verified commits.
+- [x] Domain and HTTP/UI slices receive independent review; review fixes verified.
 
 ## Progress and decisions
 
@@ -81,8 +81,21 @@ use the approved shared typography, palette, controls and spacing.
   SQLite database; PostgreSQL upgrade coverage uses a fresh scratch database and
   real old/new application instances. This avoids Laravel's shared migrated
   package template masking the original schema.
+- 2026-12-02: User approved the Today direction. Generated a coordinated setup
+  reference before UI work; implementation uses real HTML controls and local
+  fonts. The design ledger records copy/layout/type/palette/control comparison
+  and responsive checks. No material mismatch remains for the setup surface.
+- 2026-12-02: Browser checks passed styled sign-in, admin setup routing, time-zone
+  suggestion, checkbox behavior, retained `422` errors, home creation, reload
+  persistence, repeat-setup redirect, member reads/admin denial and sign-out.
+  Checks cover a 1280px desktop/native concept-size capture, 390px phone and
+  1024×600 frame viewport. A valid 80-character unbroken name layout fixture
+  verifies the independent review's overflow fix. No unexpected console/page
+  errors remain. Tests use disposable data; physical frame testing is later.
 
 ## Outcomes
 
-Backend checks pass. HTTP/product browser verification and integration into the
-main checkout are still in progress; the whole M1 milestone is not complete.
+M1a's backend, HTTP and product browser checks pass. The two implementation
+slices are ready for integration into the main checkout. People/settings editing,
+device approval and the full Today composition remain subsequent M1 slices;
+the whole M1 milestone is not complete.

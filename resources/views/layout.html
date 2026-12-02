@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{block "title" .}}Homebase{{end}}</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/app.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="shell">
+    <header class="app-header">
+        <a class="brand" href="/" aria-label="Homebase homepage">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 14 13-11 13 11M6 12v17h7V19h6v10h7V12"/></svg>
+            <span>Homebase</span>
+        </a>
+        {{with user}}
+        <div class="account-menu">
+            <span class="account-name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg><span>{{.Name}}</span></span>
+            <form method="post" action="/logout">{{csrfField}}<button class="text-button" type="submit">Sign out</button></form>
+        </div>
+        {{end}}
+    </header>
+    <main id="main">{{block "content" .}}{{end}}</main>
+</div>
+</body>
+</html>

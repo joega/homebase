@@ -1,0 +1,32 @@
+{{template "layout" .}}
+{{define "title"}}Set up your home · Homebase{{end}}
+{{define "content"}}
+<section class="setup-flow" aria-labelledby="setup-title">
+    <div class="setup-intro">
+        <h1 id="setup-title">Set up your home</h1>
+        <p class="lead">Choose a name and the time zone your household uses.</p>
+    </div>
+    <form method="post" action="/setup" class="stacked-form">
+        {{csrfField}}
+        <div class="field">
+            <label for="home-name">Home name</label>
+            <input id="home-name" name="name" value="{{.Name}}" placeholder="e.g. Maple House" maxlength="80" autocomplete="off" required aria-describedby="name-error"{{if error "name"}} aria-invalid="true"{{end}}>
+            {{with error "name"}}<p class="field-error" id="name-error" role="alert">{{.}}</p>{{else}}<span id="name-error"></span>{{end}}
+        </div>
+        <div class="field">
+            <label for="home-timezone">Home time zone</label>
+            <div class="select-field">
+                <input id="home-timezone" name="timezone" value="{{.Timezone}}" list="home-timezones" autocomplete="off" required aria-describedby="timezone-error"{{if .SuggestZone}} data-suggest-timezone{{end}}{{if error "timezone"}} aria-invalid="true"{{end}}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+            <datalist id="home-timezones"><option value="America/New_York"><option value="America/Chicago"><option value="America/Denver"><option value="America/Los_Angeles"><option value="America/Toronto"><option value="Europe/London"><option value="Europe/Paris"><option value="Asia/Tokyo"><option value="Australia/Sydney"><option value="UTC"></datalist>
+            {{with error "timezone"}}<p class="field-error" id="timezone-error" role="alert">{{.}}</p>{{else}}<span id="timezone-error"></span>{{end}}
+        </div>
+        <div class="profile-choice">
+            <input type="checkbox" id="create-profile" name="create_profile" value="true"{{if .CreateProfile}} checked{{end}} aria-describedby="profile-help">
+            <div><label for="create-profile">Create a household profile for me</label><p id="profile-help">You can add everyone else later.</p>{{with error "create_profile"}}<p class="field-error" role="alert">{{.}}</p>{{end}}</div>
+        </div>
+        <button class="primary-button" type="submit">Create home</button>
+    </form>
+</section>
+{{end}}

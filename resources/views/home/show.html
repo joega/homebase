@@ -1,0 +1,11 @@
+{{template "layout" .}}
+{{define "title"}}{{.Name}} · Homebase{{end}}
+{{define "content"}}
+<section class="home-flow">
+    <header class="home-heading"><h1>{{.Name}}</h1><p>{{.Date}} <span class="timezone">{{.Timezone}}</span></p></header>
+    <div class="empty-home">
+        <h2>Home created</h2>
+        <p>This is your shared household homepage. Your agenda, lists, weather and followed games will live here.</p>
+    </div>
+</section>
+{{end}}

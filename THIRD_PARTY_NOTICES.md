@@ -16,7 +16,13 @@ same MIT terms.
 distribution. The original license is retained at
 `public/vendor/htmx-LICENSE.txt`. Upstream: <https://htmx.org>.
 
-No household feature implementation, sports data/assets, weather media,
+## Fonts
+
+Inter and Lora fonts are served from `public/fonts`, copied from Home HQ's
+vendored distributions. Their original SIL Open Font License notices are
+retained as `Inter-LICENSE.txt` and `Lora-LICENSE.txt` in that directory.
+
+No legacy household feature implementation, sports data/assets, weather media,
 analytics, map tiles, native weather shaders or provider responses have been
-copied into this foundation. Add appropriate provenance and notices when those
+copied into Homebase. Add appropriate provenance and notices when those
 components are adapted.

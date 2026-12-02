@@ -5,11 +5,14 @@ server-rendered templates, htmx and PostgreSQL. It will run on a home server,
 reachable over the LAN and private VPN, with layouts for shared displays,
 computers and phones.
 
-Development has started with **Milestone 0: framework evaluation**. The current
-app provides local account provisioning, session sign-in/out, an authenticated
-template/htmx form and a scheduler-to-worker heartbeat. It is not yet the
-household dashboard. The diagnostic `/foundation` page is registered only in
-`local` and `testing` environments.
+The foundation is verified, and the first household setup slice is available.
+An explicitly provisioned administrator can name the home, select its time zone
+and optionally create a separate household profile. Members can sign in to the
+shared homepage. The calendar, lists and provider sections are still being built;
+the current home state does not invent live data.
+
+The diagnostic `/foundation` page remains available only in `local` and
+`testing` environments to exercise htmx and the scheduler-to-worker heartbeat.
 
 ## Development setup
 
@@ -22,18 +25,27 @@ go mod download
 go run . key:generate
 docker compose up -d db
 go run . migrate
-go run . homebase:user
+go run . homebase:user --admin
 go run .
 ```
 
 Skip copying `.env` if it already exists. Keep its generated key private. The
 account command prompts for name, email and a password of at least 12 characters
 and at most 72 UTF-8 bytes; it never takes passwords as command-line arguments.
-There is no public registration endpoint. Roles and display pairing arrive in M1.
+There is no public registration endpoint. `--admin` explicitly grants the new
+account administrator authority; omitting it creates a member. Existing M0
+accounts remain members. Household profiles are separate from account roles.
+Display pairing and permission management are subsequent M1 slices.
 
-Open <http://localhost:8000>, sign in, and save your name. The form works as a
-normal HTML form and as an htmx fragment. Invalid htmx submissions return a `422`
-form with field errors. The vendored htmx script is served from this origin.
+Open <http://localhost:8000>, sign in as the administrator and complete household
+setup. The browser suggests its time zone, which you can change before saving.
+Without JavaScript, the form defaults to UTC and remains usable. A member sees
+a setup-pending page until an administrator completes setup. Competing setup
+requests cannot create multiple households or partially linked profiles.
+
+For the original evaluation, visit `/foundation` and save your account name.
+That form works as normal HTML and as an htmx fragment. Invalid htmx submissions
+return a `422` form with field errors. All scripts and fonts are served locally.
 
 Run these in separate terminals to exercise background work:
 
@@ -96,7 +108,7 @@ After preparing `.env`, build and start the stack:
 
 ```sh
 docker compose up --build -d
-docker compose run --rm web homebase:user
+docker compose run --rm web homebase:user --admin
 docker compose logs web worker scheduler
 ```
 
@@ -119,6 +131,7 @@ and official-alert demonstrations are native-app media, not existing live web
 integrations. Those features need explicit server/browser implementation here.
 
 The [roadmap](docs/roadmap.md) records scope and milestones; the
-[foundation plan](docs/plans/000-foundation.md) records the current work and
-verification evidence. Adapted assets and starter code retain their
+[foundation plan](docs/plans/000-foundation.md) records M0 verification; the
+[household shell plan](docs/plans/001-household-shell.md) tracks current work.
+Adapted assets and starter code retain their
 [third-party notices](THIRD_PARTY_NOTICES.md).
