@@ -19,6 +19,16 @@ import (
 // Create validates and creates an account. An existing email is never updated.
 // The password is used exactly as supplied and is never included in errors.
 func Create(ctx context.Context, name, email, password string) (models.User, error) {
+	return create(ctx, name, email, password, models.RoleMember)
+}
+
+// CreateAdministrator is explicit local provisioning. Public account creation
+// must use Create, which always creates a member.
+func CreateAdministrator(ctx context.Context, name, email, password string) (models.User, error) {
+	return create(ctx, name, email, password, models.RoleAdmin)
+}
+
+func create(ctx context.Context, name, email, password string, role models.Role) (models.User, error) {
 	name = strings.TrimSpace(name)
 	if !utf8.ValidString(name) || utf8.RuneCountInString(name) < 1 || utf8.RuneCountInString(name) > 80 {
 		return models.User{}, errors.New("name must contain between 1 and 80 characters")
@@ -38,7 +48,7 @@ func Create(ctx context.Context, name, email, password string) (models.User, err
 		return models.User{}, fmt.Errorf("hash password: %w", err)
 	}
 
-	user := models.User{Name: name, Email: email, Password: hashed}
+	user := models.User{Name: name, Email: email, Password: hashed, Role: role}
 	// A failed unique constraint must not abort a caller's enclosing transaction.
 	err = db.Transaction(ctx, func(ctx context.Context) error {
 		return model.Create(ctx, &user)

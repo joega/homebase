@@ -2,6 +2,7 @@ package commands
 
 import (
 	"context"
+	"flag"
 
 	"app/accounts"
 
@@ -9,13 +10,19 @@ import (
 )
 
 // CreateUser provisions an account locally without exposing a signup endpoint.
-type CreateUser struct{}
+type CreateUser struct {
+	admin bool
+}
 
-func (CreateUser) Name() string { return "homebase:user" }
+func (*CreateUser) Name() string { return "homebase:user" }
 
-func (CreateUser) Description() string { return "Create a local household account" }
+func (*CreateUser) Description() string { return "Create a local household account" }
 
-func (CreateUser) Run(ctx context.Context, c *console.Console) error {
+func (command *CreateUser) Flags(flags *flag.FlagSet) {
+	flags.BoolVar(&command.admin, "admin", false, "Explicitly create an administrator account")
+}
+
+func (command *CreateUser) Run(ctx context.Context, c *console.Console) error {
 	name, err := c.Ask(ctx, "Name", console.Required())
 	if err != nil {
 		return err
@@ -28,7 +35,11 @@ func (CreateUser) Run(ctx context.Context, c *console.Console) error {
 	if err != nil {
 		return err
 	}
-	if _, err = accounts.Create(ctx, name, email, password); err != nil {
+	create := accounts.Create
+	if command.admin {
+		create = accounts.CreateAdministrator
+	}
+	if _, err = create(ctx, name, email, password); err != nil {
 		return err
 	}
 	c.Success("Account created.")

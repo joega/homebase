@@ -53,13 +53,13 @@ use the approved shared typography, palette, controls and spacing.
 
 ## M1a acceptance
 
-- [ ] Migration preserves M0 accounts and defaults them to member.
-- [ ] Local CLI administrator provisioning is explicit and password-safe.
+- [x] Migration preserves M0 accounts and defaults them to member.
+- [x] Local CLI administrator provisioning is explicit and password-safe.
 - [ ] Guests cannot read or mutate setup; members cannot administer it.
 - [ ] Valid setup persists one household and only the requested person/link.
 - [ ] Invalid names/time zones and repeated setup cannot change saved records.
 - [ ] Forged account/role/person fields never elevate permissions.
-- [ ] Competing real PostgreSQL setup calls yield one winner, one conflict and
+- [x] Competing real PostgreSQL setup calls yield one winner, one conflict and
   no orphan profiles or partial writes.
 - [ ] SQLite feature suite, PostgreSQL suite, real integration, vet and build pass.
 - [ ] Login/setup/empty-home flow passes real browser checks at desktop, phone
@@ -72,7 +72,17 @@ use the approved shared typography, palette, controls and spacing.
   approvals and complete household-tool screens remain later slices.
 - 2026-12-02: The first setup does not require geocoding or a network provider.
   Weather setup will own location identity when the real provider is integrated.
+- 2026-12-02: Backend implemented in isolated `feat/household-setup` worktree.
+  SQLite and PostgreSQL feature suites plus real PostgreSQL integration pass.
+  Independent domain review found no blocking issue. PostgreSQL tests prove
+  concurrent singleton arbitration, authority checks, rollback after a missing
+  administrator link, and preservation of M0 accounts through forward migration.
+- 2026-12-02: The partial-schema upgrade feature test explicitly uses a fresh
+  SQLite database; PostgreSQL upgrade coverage uses a fresh scratch database and
+  real old/new application instances. This avoids Laravel's shared migrated
+  package template masking the original schema.
 
 ## Outcomes
 
-Planning in progress; no M1 acceptance checks are claimed complete yet.
+Backend checks pass. HTTP/product browser verification and integration into the
+main checkout are still in progress; the whole M1 milestone is not complete.

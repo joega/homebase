@@ -9,6 +9,7 @@ import (
 	"app/models"
 	"app/tests"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/hash"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
@@ -27,6 +28,9 @@ func TestCreateAccountNormalizesIdentityAndHashesPassword(t *testing.T) {
 	}
 	if stored.Name != "Test Person" || stored.Email != "test@example.com" {
 		t.Fatalf("unexpected normalized identity: name=%q email=%q", stored.Name, stored.Email)
+	}
+	if stored.Role != models.RoleMember || stored.PersonID != nil {
+		t.Fatal("ordinary account creation must default to a member without a person link")
 	}
 	if stored.Password == password || !hash.Check(password, stored.Password) || hash.Check(strings.TrimSpace(password), stored.Password) {
 		t.Fatal("stored password must be hashed without trimming the supplied password")
@@ -113,5 +117,56 @@ func TestCreateAccountCommandUsesHiddenPasswordPrompt(t *testing.T) {
 	}
 	if !hash.Check(password, stored.Password) {
 		t.Fatal("command did not persist the supplied password hash")
+	}
+	if stored.Role != models.RoleMember {
+		t.Fatal("ordinary CLI provisioning unexpectedly created an administrator")
+	}
+}
+
+func TestAdministratorProvisioningIsExplicitAndPreservesDuplicates(t *testing.T) {
+	client := tests.New(t)
+	member, err := accounts.Create(client.Context(), "Member", "member@example.com", "a member password")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := accounts.CreateAdministrator(client.Context(), "Replacement", member.Email, "replacement password"); err == nil {
+		t.Fatal("administrator provisioning must not promote or replace an existing account")
+	}
+	storedMember, err := model.Find[models.User](client.Context(), member.ID)
+	if err != nil || storedMember.Role != models.RoleMember || storedMember.Password != member.Password {
+		t.Fatal("duplicate provisioning changed the existing member")
+	}
+	admin, err := accounts.CreateAdministrator(client.Context(), "Administrator", "admin@example.com", "administrator password")
+	if err != nil || admin.Role != models.RoleAdmin || admin.PersonID != nil {
+		t.Fatal("explicit administrator provisioning failed")
+	}
+	allowed, err := auth.Can(client.ActingAs(&admin).Context(), models.ManageHousehold())
+	if err != nil || !allowed {
+		t.Fatal("explicit administrator lacks household authority")
+	}
+}
+
+func TestAdministratorCLIFlagIsExplicitAndPasswordSafe(t *testing.T) {
+	client := tests.New(t)
+	password := "administrator command password"
+	client.Command("homebase:user --admin",
+		laraveltest.Answer("Name", "Command Administrator"),
+		laraveltest.Answer("Email", "ADMIN@Example.com"),
+		laraveltest.Answer("Password", password),
+	).AssertSuccessful().AssertErrorOutputContains("Account created.").
+		AssertOutputMissing(password).AssertErrorOutputMissing(password)
+	admin, err := model.Query[models.User]().WhereEq("email", "admin@example.com").First(client.Context())
+	if err != nil || admin.Role != models.RoleAdmin || !hash.Check(password, admin.Password) {
+		t.Fatal("administrator CLI flag did not create the requested account")
+	}
+	// Each invocation must start with the flag's false default.
+	client.Command("homebase:user",
+		laraveltest.Answer("Name", "Command Member"),
+		laraveltest.Answer("Email", "member@example.com"),
+		laraveltest.Answer("Password", "ordinary command password"),
+	).AssertSuccessful()
+	member, err := model.Query[models.User]().WhereEq("email", "member@example.com").First(client.Context())
+	if err != nil || member.Role != models.RoleMember {
+		t.Fatal("administrator flag leaked into a subsequent ordinary command")
 	}
 }
