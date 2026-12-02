@@ -26,3 +26,10 @@ No legacy household feature implementation, sports data/assets, weather media,
 analytics, map tiles, native weather shaders or provider responses have been
 copied into Homebase. Add appropriate provenance and notices when those
 components are adapted.
+
+## Generated weather backdrop
+
+`public/images/weather-sky-v1.webp` was generated for Homebase with the built-in
+Image Gen tool using the approved Today concept only as a style reference.
+It contains no provider data, logos or text. Generation prompt and provenance
+are recorded in `design/README.md`; no legacy weather media was copied.

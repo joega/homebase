@@ -15,6 +15,7 @@ import (
 	devicehttp "app/handlers/devices"
 	"app/jobs"
 	"app/models"
+	"app/navigation"
 	"app/resources"
 	"app/routes"
 )
@@ -26,6 +27,7 @@ func Options() laravel.Options {
 			m.Web.Append(auth.Session[models.User]{})
 			m.Web.Append(web.MiddlewareFunc(devicehttp.Identify))
 			m.Web.Append(web.MiddlewareFunc(attribution.Share))
+			m.Web.Append(web.MiddlewareFunc(navigation.Share))
 		},
 		Views:      resources.Views,
 		Drivers:    []db.Driver{postgres.Driver, sqlite.Driver},

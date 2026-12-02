@@ -1,0 +1,838 @@
+.today-flow {
+  padding: 0 26px 24px;
+}
+.today-heading {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  min-height: 80px;
+  padding: 8px 8px 20px;
+}
+.today-heading h1 {
+  font-size: clamp(24px, 2.2vw, 34px);
+  letter-spacing: -1px;
+  margin: 0;
+}
+.household-label {
+  font-size: 17px;
+  padding: 9px 18px;
+  border-left: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.demo-label {
+  background: #efd7c6;
+  color: #773319;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 550;
+}
+.today-zone {
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: auto;
+}
+.preview-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 12px 16px;
+  background: #f2e7d7;
+  border: 1px solid #ddc9ad;
+  border-radius: 10px;
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.preview-controls p {
+  margin: 0;
+}
+.preview-controls > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.preview-controls select {
+  font: inherit;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #baab95;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.preview-controls .secondary-button {
+  min-height: 44px;
+  padding: 8px 14px;
+}
+.weather-band {
+  display: grid;
+  grid-template-columns: 1.1fr 1.45fr 1fr 1.6fr;
+  align-items: center;
+  gap: 20px;
+  min-height: 120px;
+  padding: 16px 26px;
+  border-radius: 12px;
+  color: #fff;
+  background: #4b7b99;
+}
+.weather-band h2 {
+  color: inherit;
+  font-size: clamp(28px, 2.6vw, 39px);
+  margin: 0 0 10px;
+}
+.weather-band p {
+  margin: 0;
+  line-height: 1.5;
+}
+.weather-place p {
+  font-size: 13px;
+}
+.weather-place p span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.weather-now {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: clamp(17px, 1.6vw, 25px);
+}
+.weather-icon {
+  width: 58px;
+  height: 54px;
+  flex: none;
+}
+.current-temperature {
+  font-family: Lora, Georgia, serif;
+  font-size: clamp(42px, 4vw, 60px);
+  line-height: 1;
+  white-space: nowrap;
+}
+.weather-range {
+  border-inline: 1px solid #ffffff66;
+  padding-inline: 20px;
+  font-size: clamp(15px, 1.4vw, 21px);
+  text-align: center;
+}
+.weather-hours {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  gap: 14px;
+  padding: 0;
+  margin: 0;
+}
+.weather-hours li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  line-height: 1.2;
+  font-size: clamp(14px, 1.2vw, 19px);
+  white-space: nowrap;
+}
+.weather-hours .weather-icon {
+  width: 36px;
+  height: 32px;
+}
+.weather-hours .sun-rays {
+  stroke: #f0cd5d;
+}
+.weather-hours strong {
+  font-weight: 500;
+}
+.weather-caution {
+  grid-column: 1 / -1;
+  font-size: 15px;
+  padding-top: 8px;
+  border-top: 1px solid #ffffff66;
+}
+.weather-unconnected {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.weather-unconnected h2 {
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+.weather-unconnected > div > p:last-child {
+  font-size: 16px;
+}
+.summary-state {
+  font-weight: 600;
+}
+.today-columns {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 38px;
+  padding: 30px 8px 36px;
+}
+.today-section {
+  min-width: 0;
+  scroll-margin-top: 20px;
+}
+.today-section:focus,
+.weather-band:focus {
+  outline-offset: 6px;
+}
+.summary-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+.today-section h2 {
+  font-size: clamp(28px, 2.65vw, 42px);
+  letter-spacing: -1.1px;
+  margin: 0;
+}
+.summary-count {
+  font-size: clamp(17px, 1.65vw, 26px);
+  color: var(--accent);
+  white-space: nowrap;
+}
+.agenda-list {
+  padding: 0;
+  margin: 20px 0 0;
+  list-style: none;
+}
+.agenda-row {
+  display: grid;
+  grid-template-columns: 155px minmax(0, 1fr) 205px;
+  align-items: center;
+  column-gap: 28px;
+  min-height: 112px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.agenda-row:first-child[data-tone="peach"] {
+  background: #fae6d7;
+  border: 0;
+  border-radius: 10px;
+}
+.event-time {
+  font-size: clamp(19px, 1.75vw, 28px);
+  white-space: nowrap;
+}
+.event-title {
+  border-left: 1px solid #c4bdb1;
+  padding-left: 28px;
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.event-title h3 {
+  font: 700 clamp(23px, 2.1vw, 33px) / 1.25 Lora, Georgia, serif;
+  letter-spacing: -0.6px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.event-title p {
+  font-size: clamp(17px, 1.6vw, 25px);
+  color: var(--muted);
+  margin: 4px 0 0;
+}
+.event-person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(17px, 1.65vw, 26px);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.person-initials {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-size: 22px;
+  background: #e1d9cc;
+  flex: none;
+}
+.person-initials svg {
+  width: 30px;
+  height: 30px;
+}
+[data-tone="peach"].person-initials,
+[data-tone="peach"].team-mark {
+  background: #eec9bb;
+}
+[data-tone="sage"].person-initials,
+[data-tone="sage"].team-mark {
+  background: #cbd5c0;
+}
+[data-tone="sky"].team-mark {
+  background: #b9cedb;
+}
+.household-summaries {
+  border-left: 1px solid var(--line);
+  padding-left: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+.summary-groups {
+  margin: 0;
+}
+.summary-groups > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  min-height: 51px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(20px, 1.8vw, 28px);
+}
+.summary-groups dt {
+  overflow-wrap: anywhere;
+}
+.summary-groups dd {
+  margin: 0;
+}
+.summary-empty {
+  color: var(--muted);
+  padding: 20px 0;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.summary-empty p {
+  margin: 0 0 8px;
+}
+.summary-empty .summary-state {
+  color: var(--ink);
+}
+.snapshot-note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 12px 0 0;
+}
+.sports-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 32px;
+  border-top: 1px solid var(--line);
+  padding: 26px 8px 8px;
+}
+.sports-summary h2 {
+  font-size: clamp(26px, 2.4vw, 38px);
+  padding-right: 30px;
+  border-right: 1px solid var(--line);
+}
+.sports-games {
+  display: flex;
+  flex: 1;
+  justify-content: space-around;
+  align-items: center;
+  gap: 20px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.sports-games li {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  font-size: clamp(17px, 1.5vw, 24px);
+  white-space: nowrap;
+}
+.sports-games li + li {
+  border-left: 1px solid var(--line);
+  padding-left: 26px;
+}
+.game-teams {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.team-mark {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 14px;
+  min-height: 52px;
+  border-radius: 8px;
+  font-size: 23px;
+  font-weight: 550;
+}
+.game-time {
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+  font-weight: 550;
+}
+.game-league,
+.versus {
+  font-size: 18px;
+}
+.sports-summary > .snapshot-note {
+  width: 100%;
+}
+.sports-summary > .summary-empty {
+  flex: 1;
+  padding: 0;
+}
+body[data-layout="personal"] .today-columns {
+  grid-template-columns: 1.35fr 1fr;
+  gap: 24px;
+}
+body[data-layout="display"] .snapshot-note {
+  font-size: 14px;
+}
+@media (max-width: 1450px) {
+  .agenda-row {
+    grid-template-columns: 116px minmax(0, 1fr) 135px;
+    column-gap: 18px;
+    padding-inline: 12px;
+  }
+  .event-title {
+    padding-left: 18px;
+  }
+  .event-person {
+    gap: 10px;
+    font-size: 17px;
+  }
+  .person-initials {
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
+  }
+  .weather-band {
+    grid-template-columns: 1fr 1.5fr 0.8fr 1.25fr;
+    gap: 14px;
+    padding-inline: 20px;
+  }
+  .weather-now {
+    gap: 10px;
+  }
+  .weather-now > .weather-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .weather-range {
+    padding-inline: 14px;
+  }
+  .weather-hours {
+    gap: 10px;
+  }
+  .sports-games,
+  .sports-games li,
+  .game-teams {
+    gap: 16px;
+  }
+  .sports-games li + li,
+  .game-time {
+    padding-left: 16px;
+  }
+  .team-mark {
+    font-size: 18px;
+    padding: 8px 12px;
+    min-height: 46px;
+  }
+}
+@media (max-width: 1100px) {
+  .today-flow {
+    padding: 0 22px 24px;
+  }
+  .today-heading {
+    min-height: 65px;
+    gap: 18px;
+    padding-bottom: 14px;
+  }
+  .weather-band {
+    grid-template-columns: 1fr 1.4fr 0.9fr;
+    min-height: 110px;
+  }
+  .weather-hours {
+    grid-column: 1 / -1;
+    border-top: 1px solid #ffffff55;
+    padding-top: 12px;
+    justify-content: space-around;
+  }
+  .weather-hours li {
+    display: flex;
+  }
+  .today-columns {
+    gap: 24px;
+    padding-top: 26px;
+  }
+  .agenda-row {
+    grid-template-columns: 95px minmax(0, 1fr);
+    gap: 8px 14px;
+    min-height: 112px;
+  }
+  .event-title {
+    min-height: 48px;
+    grid-row: span 2;
+  }
+  .event-person {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .event-person > .person-initials {
+    display: none;
+  }
+  .household-summaries {
+    padding-left: 24px;
+  }
+  .summary-heading {
+    min-height: 54px;
+  }
+  .sports-summary {
+    gap: 20px;
+  }
+  .sports-summary h2 {
+    padding-right: 20px;
+  }
+  .sports-games li,
+  .game-teams {
+    gap: 10px;
+  }
+  .game-time {
+    padding-left: 10px;
+  }
+}
+@media (max-width: 700px) {
+  .today-flow {
+    padding: 0 20px 28px;
+  }
+  .today-heading {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px 0;
+    min-height: 0;
+  }
+  .today-heading h1 {
+    flex-basis: 100%;
+    font-size: 25px;
+    line-height: 1.25;
+  }
+  .household-label {
+    font-size: 14px;
+    border: 0;
+    padding: 0;
+  }
+  .demo-label {
+    padding: 7px 12px;
+  }
+  .today-zone {
+    font-size: 11px;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .preview-controls {
+    padding: 12px;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .preview-controls > div {
+    gap: 8px;
+  }
+  .preview-controls label {
+    width: 100%;
+  }
+  .preview-controls a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .weather-band {
+    grid-template-columns: 1fr;
+    padding: 20px;
+    gap: 18px;
+  }
+  .weather-band h2 {
+    font-size: 30px;
+    margin-bottom: 6px;
+  }
+  .weather-place p {
+    font-size: 12px;
+  }
+  .weather-now {
+    font-size: 18px;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .current-temperature {
+    font-size: 44px;
+  }
+  .weather-now > .weather-icon {
+    width: 46px;
+    height: 46px;
+  }
+  .weather-range {
+    border-inline: 0;
+    text-align: left;
+    padding: 0;
+    font-size: 16px;
+  }
+  .weather-hours {
+    gap: 8px;
+    padding-top: 16px;
+  }
+  .weather-hours li {
+    display: grid;
+    font-size: 13px;
+  }
+  .weather-unconnected {
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .weather-unconnected > .weather-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .weather-unconnected > div > p:last-child {
+    font-size: 15px;
+  }
+  .today-columns,
+  body[data-layout="personal"] .today-columns {
+    grid-template-columns: 1fr;
+    padding: 28px 0;
+    gap: 28px;
+  }
+  .today-section h2 {
+    font-size: 29px;
+  }
+  .summary-count {
+    font-size: 16px;
+  }
+  .agenda-list {
+    margin-top: 14px;
+  }
+  .agenda-row {
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 8px 12px;
+    min-height: 112px;
+    padding: 14px 10px;
+  }
+  .event-time {
+    font-size: 16px;
+  }
+  .event-title {
+    padding-left: 12px;
+    min-height: 65px;
+  }
+  .event-title h3 {
+    font-size: 23px;
+  }
+  .event-title p {
+    font-size: 15px;
+  }
+  .event-person {
+    font-size: 13px;
+  }
+  .household-summaries {
+    border: 0;
+    padding: 0;
+    gap: 28px;
+  }
+  .summary-groups > div {
+    font-size: 20px;
+    min-height: 48px;
+  }
+  .summary-empty {
+    padding-bottom: 4px;
+    font-size: 16px;
+  }
+  .sports-summary {
+    padding: 24px 0 0;
+    gap: 20px;
+  }
+  .sports-summary h2 {
+    border: 0;
+    padding: 0;
+    width: 100%;
+  }
+  .sports-games {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .sports-games li {
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 17px;
+  }
+  .sports-games li + li {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 16px 0 0;
+  }
+  .game-teams {
+    gap: 10px;
+  }
+  .team-mark {
+    font-size: 17px;
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+  .game-time {
+    padding-left: 12px;
+  }
+  .game-league,
+  .versus {
+    font-size: 14px;
+  }
+}
+.weather-band[data-state="ready"],
+.weather-band[data-state="stale"] {
+  background-image: url("/images/weather-sky-v1.webp");
+  background-size: cover;
+  background-position: center 25%;
+}
+.preview-panel {
+  margin-top: 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.preview-panel > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.preview-panel .preview-controls {
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+@media (min-width: 1451px) {
+  .today-heading {
+    min-height: 86px;
+  }
+  .today-columns {
+    grid-template-columns: 1.55fr 1fr;
+    padding-top: 36px;
+    padding-bottom: 26px;
+  }
+  .agenda-row {
+    grid-template-columns: 131px minmax(0, 1fr) 205px;
+  }
+  .event-title {
+    padding-left: 36px;
+  }
+}
+@media (min-width: 701px) {
+  body[data-layout="personal"] .weather-band {
+    grid-template-columns: 1fr 1.4fr 0.9fr;
+    gap: 14px;
+  }
+  body[data-layout="personal"] .weather-now {
+    font-size: 18px;
+    gap: 10px;
+  }
+  body[data-layout="personal"] .weather-hours {
+    grid-column: 1 / -1;
+    border-top: 1px solid #ffffff55;
+    padding-top: 12px;
+    justify-content: space-around;
+  }
+  body[data-layout="personal"] .weather-hours li {
+    display: flex;
+    font-size: 15px;
+  }
+  body[data-layout="personal"] .today-columns {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  body[data-layout="personal"] .agenda-row {
+    grid-template-columns: 116px minmax(0, 1fr) 150px;
+  }
+  body[data-layout="personal"] .event-title {
+    padding-left: 20px;
+  }
+  body[data-layout="personal"] .household-summaries {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 26px 0 0;
+  }
+  body[data-layout="personal"] .sports-summary h2 {
+    width: 100%;
+    border: 0;
+  }
+}
+@media (max-height: 700px) and (min-width: 701px) {
+  .household-header {
+    min-height: 0;
+    padding-block: 8px;
+    row-gap: 0;
+  }
+  .primary-nav a {
+    min-height: 44px;
+  }
+  .today-heading {
+    min-height: 56px;
+    padding-block: 8px 14px;
+  }
+  .today-heading h1 {
+    font-size: 24px;
+  }
+  .weather-band {
+    padding-block: 14px;
+  }
+  .today-columns {
+    padding-top: 22px;
+    padding-bottom: 22px;
+  }
+  .today-section h2 {
+    font-size: 28px;
+  }
+  .summary-heading {
+    min-height: 44px;
+    padding-bottom: 10px;
+  }
+  .agenda-list {
+    margin-top: 10px;
+  }
+  .agenda-row {
+    min-height: 84px;
+    padding-block: 10px;
+  }
+  .event-title h3 {
+    font-size: 23px;
+  }
+  .event-title p {
+    font-size: 16px;
+  }
+  .summary-groups > div {
+    min-height: 40px;
+    font-size: 19px;
+  }
+  .household-summaries {
+    gap: 22px;
+  }
+  .snapshot-note {
+    margin-top: 8px;
+  }
+  .sports-summary {
+    padding-top: 20px;
+  }
+}
+@media (min-width: 701px) {
+  body[data-layout="personal"] .event-person {
+    font-size: 18px;
+    gap: 10px;
+  }
+  body[data-layout="personal"] .person-initials {
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
+  }
+}

@@ -21,7 +21,7 @@ shared displays can receive ordinary household capabilities without admin rights
 | Milestone | Outcome | Status |
 | --- | --- | --- |
 | 0 Foundation | Pinned framework, templates/fragments, forms/validation/CSRF, sign-in, PostgreSQL, queue/scheduler, restart/build evidence | Complete |
-| 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | M1a/M1b/M1c complete; M1d Today in progress |
+| 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | Complete |
 | 2 Weather | Shared validated ten-day forecasts, site-inspired browser UI, independent official alerts/AQ, observed US radar, Today summary | Planned |
 | 3 Sports | Following, eight leagues, scores, supported standings, game details, schedules, Today summary | Planned |
 | 4 Household tools | Calendar/recurrence, chores/history/charts, shopping/stores and integrated Today summaries | Planned |
@@ -91,6 +91,8 @@ reconciliation; pointing back to an old database alone would lose changes.
 
 - 2026-12-02: M1c implemented and verified: durable hashed browser credentials, pending matching-code approval, revocation checked per request, optional attribution capability and independent versioned layout preferences. Today composition remains M1d.
 
+- 2026-12-02: M1d completed against the accepted Today concept. Normal summaries remain honest until M2–M4 connect them; fictional previews are read-only and absent outside local/testing. Section links use real anchors until full module destinations exist.
+
 ## Latest verification
 
 The foundation passes formatting, vet, SQLite feature tests, binary build and
@@ -129,7 +131,18 @@ pass. Browser checks pass desktop, phone and frame viewports, including dirty
 form focus/scroll, two-tab draft recovery, tamper denial, independent layouts,
 account/device separation and revocation of copied credentials. Independent
 review fixes are verified. No actual household database was used. Container
-rebuild and physical-device checks are not claimed; M1d Today composition is next.
+rebuild and physical-device checks are not claimed; M1d completion follows below.
+
+M1d completes the M1 household shell: Today follows the approved design with
+responsive section navigation, a compact weather band, agenda, grouped chores/
+shopping and sports strip. Normal sections honestly show not-connected states;
+local/testing has a protected, read-only fictional preview with five scenarios.
+Independent freshness/expiry/empty-state contracts, household timezone/as-of
+labels, account/device permissions and all three device layouts are verified.
+SQLite/PostgreSQL, integration, vet, build, Compose configuration, independent
+review and native/desktop/phone/frame browser checks pass. Browser work used only
+disposable PostgreSQL data; physical-device and container-rebuild checks remain
+later. M2 weather is the next work unit; its provider age policy is still open.
 
 ## Source audit findings
 

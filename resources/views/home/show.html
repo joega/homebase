@@ -1,11 +1,43 @@
 {{template "layout" .}}
-{{define "title"}}{{.Name}} · Homebase{{end}}
+{{define "title"}}Today · {{.Name}} · Homebase{{end}}
 {{define "content"}}
-<section class="home-flow">
-    <header class="home-heading"><h1>{{.Name}}</h1><p>{{.Date}} <span class="timezone">{{.Timezone}}</span></p></header>
-    <div class="empty-home">
-        <h2>Home created</h2>
-        <p>This is your shared household homepage. Your agenda, lists, weather and followed games will live here.</p>
+<div class="today-flow" data-today data-scenario="{{.Scenario}}">
+    <header class="today-heading"><h1>{{.Date}}</h1><span class="household-label{{if .Demo}} demo-label{{end}}">{{.Name}}</span><span class="today-zone">{{.Timezone}}</span></header>
+
+    <section class="weather-band" id="weather" tabindex="-1" aria-label="Weather" data-state="{{.WeatherStatus.State}}">
+        {{if .WeatherStatus.ShowData}}
+        <div class="weather-place"><h2>{{.Weather.Location}}</h2><p>{{.WeatherStatus.Label}} {{.WeatherStatus.Updated}} · <span>{{.WeatherStatus.Source}}</span></p></div>
+        <div class="weather-now">{{template "home.weather-icon" .}}<span class="current-temperature">{{.Weather.Temperature}}</span><div><p>{{.Weather.Conditions}}</p><p>Feels like {{.Weather.FeelsLike}}</p></div></div>
+        <p class="weather-range">High {{.Weather.High}} · Low {{.Weather.Low}}</p>
+        <ol class="weather-hours" aria-label="Next hours">{{range .Weather.Hours}}<li><span>{{.Time}}</span>{{template "home.weather-icon" .}}<strong>{{.Temperature}}</strong></li>{{end}}</ol>
+        {{if eq .WeatherStatus.State "stale"}}<p class="weather-caution">Out of date · This forecast may have changed.</p>{{end}}
+        {{else}}<div class="weather-unconnected">{{template "home.weather-icon" .}}<div><h2>Weather</h2><p class="summary-state">{{.WeatherStatus.Label}}</p><p>{{if eq .WeatherStatus.State "not_connected"}}Your forecast and important alerts will appear here when weather is connected.{{else}}Weather information is unavailable. No current forecast or alert status is confirmed.{{end}}</p></div></div>{{end}}
+    </section>
+    <div class="today-columns">
+        <section class="agenda-summary today-section" id="calendar" tabindex="-1" aria-labelledby="calendar-heading" data-state="{{.AgendaStatus.State}}">
+            <header class="summary-heading"><h2 id="calendar-heading">On the calendar</h2>{{if .AgendaStatus.ShowData}}<span class="summary-count">{{len .Events}} events</span>{{else if .AgendaStatus.ConfirmedEmpty}}<span class="summary-count">No events today</span>{{end}}</header>
+            {{if .AgendaStatus.ShowData}}<ol class="agenda-list">{{range .Events}}<li class="agenda-row" data-tone="{{.Tone}}"><span class="event-time">{{.Time}}</span><div class="event-title"><h3>{{.Title}}</h3>{{with .Detail}}<p>{{.}}</p>{{end}}</div><span class="event-person"><span class="person-initials" data-tone="{{.Tone}}" aria-hidden="true">{{if .Initials}}{{.Initials}}{{else}}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m1-17a3 3 0 0 1 0 6m2 4a6 6 0 0 1 3 5v2"/></svg>{{end}}</span><span>{{.Person}}</span></span></li>{{end}}</ol>
+            {{else}}<div class="summary-empty"><p class="summary-state">{{.AgendaStatus.Label}}</p><p>{{if .AgendaStatus.ConfirmedEmpty}}There are no events scheduled for this household date.{{else if eq .AgendaStatus.State "not_connected"}}Your household agenda will appear here when calendar is ready.{{else}}The agenda cannot be confirmed right now. Your plans may still have events.{{end}}</p></div>{{end}}
+            {{if .AgendaStatus.Updated}}<p class="snapshot-note">{{.AgendaStatus.Label}} {{.AgendaStatus.Updated}} · {{.AgendaStatus.Source}}{{if eq .AgendaStatus.State "stale"}} · Plans may have changed.{{end}}</p>{{end}}
+        </section>
+        <div class="household-summaries">
+            <section class="today-section chores-summary" id="chores" tabindex="-1" aria-labelledby="chores-heading" data-state="{{.ChoresStatus.State}}">
+                <header class="summary-heading"><h2 id="chores-heading">Chores</h2>{{if .ChoresStatus.ShowData}}<span class="summary-count">{{.DueCount}} due today</span>{{else if .ChoresStatus.ConfirmedEmpty}}<span class="summary-count">None due today</span>{{end}}</header>
+                {{if .ChoresStatus.ShowData}}<dl class="summary-groups">{{range .Chores}}<div><dt>{{.Name}}</dt><dd>{{.Count}}</dd></div>{{end}}</dl>{{else}}<div class="summary-empty"><p class="summary-state">{{.ChoresStatus.Label}}</p><p>{{if .ChoresStatus.ConfirmedEmpty}}No chores are due for this household date.{{else if eq .ChoresStatus.State "not_connected"}}Due chores and household contributions will appear here when chores are ready.{{else}}Due chores cannot be confirmed right now.{{end}}</p></div>{{end}}
+                {{if .ChoresStatus.Updated}}<p class="snapshot-note">{{.ChoresStatus.Label}} {{.ChoresStatus.Updated}}{{if eq .ChoresStatus.State "stale"}} · Due chores may have changed.{{end}}</p>{{end}}
+            </section>
+            <section class="today-section shopping-summary" id="shopping" tabindex="-1" aria-labelledby="shopping-heading" data-state="{{.ShoppingStatus.State}}">
+                <header class="summary-heading"><h2 id="shopping-heading">Shopping</h2>{{if .ShoppingStatus.ShowData}}<span class="summary-count">{{.NeededCount}} needed</span>{{else if .ShoppingStatus.ConfirmedEmpty}}<span class="summary-count">Nothing needed</span>{{end}}</header>
+                {{if .ShoppingStatus.ShowData}}<dl class="summary-groups">{{range .Shopping}}<div><dt>{{.Name}}</dt><dd>{{.Count}}</dd></div>{{end}}</dl>{{else}}<div class="summary-empty"><p class="summary-state">{{.ShoppingStatus.Label}}</p><p>{{if .ShoppingStatus.ConfirmedEmpty}}Your household shopping lists have no needed items.{{else if eq .ShoppingStatus.State "not_connected"}}A store-by-store shopping summary will appear here when lists are ready.{{else}}Shopping lists cannot be confirmed right now.{{end}}</p></div>{{end}}
+                {{if .ShoppingStatus.Updated}}<p class="snapshot-note">{{.ShoppingStatus.Label}} {{.ShoppingStatus.Updated}}{{if eq .ShoppingStatus.State "stale"}} · Lists may have changed.{{end}}</p>{{end}}
+            </section>
+        </div>
     </div>
-</section>
+    <section class="sports-summary today-section" id="sports" tabindex="-1" aria-labelledby="sports-heading" data-state="{{.SportsStatus.State}}">
+        <h2 id="sports-heading">Sports today</h2>
+        {{if .SportsStatus.ShowData}}<ul class="sports-games">{{range .Games}}<li><div class="game-teams"><span class="team-mark" data-tone="{{.HomeTone}}">{{.Home}}</span><span class="versus">vs</span><span class="team-mark" data-tone="{{.AwayTone}}">{{.Away}}</span></div><span class="game-time">{{.Time}}</span><span class="game-league">{{.League}}</span></li>{{end}}</ul>{{else}}<div class="summary-empty"><p class="summary-state">{{.SportsStatus.Label}}</p><p>{{if .SportsStatus.ConfirmedEmpty}}No followed-team games are scheduled for this household date.{{else if eq .SportsStatus.State "not_connected"}}Your followed teams and games will appear here when sports is connected.{{else}}Game schedules cannot be confirmed right now.{{end}}</p></div>{{end}}
+        {{if .SportsStatus.Updated}}<p class="snapshot-note">{{.SportsStatus.Label}} {{.SportsStatus.Updated}} · {{.SportsStatus.Source}}{{if eq .SportsStatus.State "stale"}} · Schedules may have changed.{{end}}</p>{{end}}
+    </section>
+    {{if .Demo}}<details class="preview-panel"><summary>Demo preview · Change sample state</summary><form class="preview-controls" method="get" action="/preview/today"><p><strong>Demo preview</strong> · Fictional data, fixed at {{.Time}}. No household changes.</p><div><label for="preview-scenario">Preview state</label><select id="preview-scenario" name="scenario"><option value="ready"{{if eq .Scenario "ready"}} selected{{end}}>Ready</option><option value="stale"{{if eq .Scenario "stale"}} selected{{end}}>Out of date</option><option value="unavailable"{{if eq .Scenario "unavailable"}} selected{{end}}>Unavailable</option><option value="empty"{{if eq .Scenario "empty"}} selected{{end}}>Confirmed empty</option><option value="mixed"{{if eq .Scenario "mixed"}} selected{{end}}>Mixed</option></select><button type="submit" class="secondary-button">Show state</button><a href="/">Leave preview</a></div></form></details>{{end}}
+</div>
 {{end}}

@@ -5,13 +5,15 @@ server-rendered templates, htmx and PostgreSQL. It will run on a home server,
 reachable over the LAN and private VPN, with layouts for shared displays,
 computers and phones.
 
-The foundation, household setup, people/settings and device slices are available.
+The foundation and M1 household shell are complete, including Today,
+household setup, people/settings and approved devices.
 An explicitly provisioned administrator can name the home, select its time zone
 and optionally create a separate household profile. Members can sign in to the
 shared homepage, browse people and choose attribution for their browser session.
 Administrators can edit household settings and add, rename or archive people.
-The calendar, lists and provider sections are still being built;
-the current home state does not invent live data.
+Today composes weather, calendar, chores, shopping and sports summaries.
+Those modules are still being built, so the normal homepage shows explicit
+not-connected states and never invents live data or confirms an empty schedule.
 
 The diagnostic `/foundation` page remains available only in `local` and
 `testing` environments to exercise htmx and the scheduler-to-worker heartbeat.
@@ -46,8 +48,7 @@ a setup-pending page until an administrator completes setup. Competing setup
 requests cannot create multiple households or partially linked profiles.
 
 After updating an existing checkout, run `go run . migrate` and restart the web
-process to use new embedded views. Open **People** or **Household settings** from
-the signed-in navigation. Simultaneous edits return a conflict with your draft
+process to use new embedded views. Open **Settings** (the gear), then **People** or **Household settings**. Simultaneous edits return a conflict with your draft
 retained; load the saved version explicitly before editing again. Archiving a
 person preserves their identity, account link and history, while excluding them
 from new attribution choices. The **Attributing to** selector affects this browser
@@ -72,6 +73,23 @@ request. **Forget this device** removes this browser's credential. Revoke its
 saved record to end access everywhere. Device credentials expire after 180 days
 without automatic renewal. Use accounts to perform ordinary writes until later
 modules define their explicit device capabilities.
+
+Today’s six section links jump to the relevant summary, preserving keyboard
+focus. Full module destinations will replace those anchors as M2–M4 arrive.
+The header shows the household’s local date and a page as-of time; it does not
+poll providers, tick a live clock or refresh over open forms. Other tabs cannot
+replace a dirty form’s values, focus or scroll. Snapshot freshness belongs to
+each section: stale populated results remain visibly dated until expiry, and
+unavailable/expired/stale-empty results never assert that nothing is due.
+
+For visual QA in `APP_ENV=local` or `testing`, sign in or use an approved device,
+then open `/preview/today` after household setup. It renders a clearly labeled
+fictional household at a fixed time, without inserting sample records. Expand
+**Demo preview · Change sample state** below the dashboard to choose ready,
+out-of-date, unavailable, confirmed-empty or mixed states and submit explicitly.
+The route is absent in production/staging; query flags on `/` cannot enable it.
+The approved design and fidelity ledger are in `design/README.md`. All fonts,
+icons and the small generated cloud backdrop are served locally.
 
 For the original evaluation, visit `/foundation` and save your account name.
 That form works as normal HTML and as an htmx fragment. Invalid htmx submissions

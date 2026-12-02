@@ -50,7 +50,7 @@ func TestAdministratorCanSetUpHomeAndSeparateProfile(t *testing.T) {
 		"timezone": {"America/New_York"}, "create_profile": {"true"},
 		"user_id": {"99999"}, "role": {"member"}, "person_id": {"99999"},
 	}).AssertRedirect("/")
-	authed.Get("/").AssertOK().AssertSee("Maple House").AssertSee("America/New_York").AssertSee("Home created")
+	authed.Get("/").AssertOK().AssertSee("Maple House").AssertSee("America/New_York").AssertSee("On the calendar")
 	client.AssertDatabaseHas("households", db.Values{"id": 1, "name": "Maple House", "timezone": "America/New_York", "version": 1})
 	client.AssertDatabaseHas("people", db.Values{"name": "Alex", "household_id": 1})
 	client.AssertDatabaseHas("users", db.Values{"id": admin.ID, "role": "admin"})

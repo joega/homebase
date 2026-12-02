@@ -1,39 +1,62 @@
 package home
 
 import (
-	"time"
+	"net/http"
 
 	"go.laravel.com/date"
 	"go.laravel.com/web"
 
 	"app/households"
 	"app/models"
+	"app/today"
 )
-
-type Page struct {
-	Name     string
-	Date     string
-	Timezone string
-}
 
 func Show(r *web.Request) *web.Response {
 	household, err := households.Current(r)
 	if err != nil {
 		return web.Fail(err)
 	}
-	user := models.CurrentUser(r)
 	if household == nil {
-		if user != nil && user.Role == models.RoleAdmin {
-			return web.Redirect("/setup")
-		}
-		return web.View("home.pending", nil).WithHeader("Cache-Control", "no-store")
+		return unconfigured(r)
 	}
-	zone, err := time.LoadLocation(household.Timezone)
+	page, err := today.Compose(household.Name, household.Timezone, date.Now(r), today.Disconnected())
 	if err != nil {
 		return web.Fail(err)
 	}
-	return web.View("home.show", Page{
-		Name: household.Name, Timezone: household.Timezone,
-		Date: date.Now(r).In(zone).Format("Monday, January 2"),
-	}).WithHeader("Cache-Control", "no-store")
+	return render(page)
+}
+
+// Preview is registered only in local/testing. It composes fictional read-only
+// snapshots, without looking up household records for sample content.
+func Preview(r *web.Request) *web.Response {
+	household, err := households.Current(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if household == nil {
+		return unconfigured(r)
+	}
+	query, err := r.Query[struct {
+		Scenario string `json:"scenario"`
+	}]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	page, err := today.Demo(query.Scenario)
+	if err != nil {
+		return web.Fail(web.Errorf(http.StatusNotFound, "Today preview not found."))
+	}
+	return render(page)
+}
+
+func unconfigured(r *web.Request) *web.Response {
+	user := models.CurrentUser(r)
+	if user != nil && user.Role == models.RoleAdmin {
+		return web.Redirect("/setup")
+	}
+	return web.View("home.pending", nil).WithHeader("Cache-Control", "no-store")
+}
+
+func render(page today.Page) *web.Response {
+	return web.View("home.show", page).WithHeader("Cache-Control", "no-store")
 }

@@ -95,10 +95,11 @@ use the approved shared typography, palette, controls and spacing.
 
 ## Outcomes
 
-M1a, M1b and M1c are complete: backend, HTTP and product browser checks pass,
+M1a–M1d are complete: backend, HTTP and product browser checks pass,
 independent review fixes are verified, and separate backend/UI commits are
-integrated into `main`. Full Today composition remains M1d;
-the whole M1 milestone is not complete.
+integrated into `main`. The M1 household shell milestone is complete. Live
+weather, sports and household-tool integrations remain M2–M4; physical-frame
+compatibility remains a pilot check.
 
 ## M1b contract
 
@@ -248,7 +249,7 @@ the whole M1 milestone is not complete.
   fixture server and random scratch database are removed after verification.
   No existing household data, provider cache or credentials were inspected.
   Container rebuild and physical-device validation remain later work. M1c is
-  complete; full Today composition (M1d) is the next slice.
+  complete at this checkpoint; M1d verification is recorded below.
 
 ## M1d contract
 
@@ -276,12 +277,12 @@ the whole M1 milestone is not complete.
 
 ## M1d acceptance
 
-- [ ] Honest normal Today and protected local-only fixture scenarios.
-- [ ] Independent section freshness/expiry and authoritative-empty behavior.
-- [ ] Working responsive navigation and device layouts without provider loops.
-- [ ] Account/device access and existing forms/attribution regressions pass.
-- [ ] Full SQLite/PostgreSQL, real integration, vet/build/Compose checks pass.
-- [ ] Native-size concept comparison, phone/frame browser QA and review pass.
+- [x] Honest normal Today and protected local-only fixture scenarios.
+- [x] Independent section freshness/expiry and authoritative-empty behavior.
+- [x] Working responsive navigation and device layouts without provider loops.
+- [x] Account/device access and existing forms/attribution regressions pass.
+- [x] Full SQLite/PostgreSQL, real integration, vet/build/Compose checks pass.
+- [x] Native-size concept comparison, phone/frame browser QA and review pass.
 
 ## M1d progress
 
@@ -292,3 +293,57 @@ the whole M1 milestone is not complete.
   metadata, stale empty results, scoped failures, timezone/DST and payload
   isolation. Focused tests and vet pass. HTTP/UI integration and visual QA remain
   in progress; the M1 milestone is not yet claimed complete.
+
+## M1d verification
+
+- 2026-12-02: Summary-domain checkpoint `65531af` defines immutable per-section
+  read models with supplied snapshot validity windows and deterministic fixtures.
+  Thin handlers compose normal Today or the explicitly environment-gated preview.
+  Request-local navigation is wired in bootstrap. No schema/provider service,
+  credential configuration, fixture insertion or background loop was introduced.
+- Final `make check`, `make test-postgres`, `make test-integration`, `make build`
+  and `docker compose config --quiet` pass with `GOCACHE=/tmp/homebase-go-cache`.
+  Pure tests cover timezone/DST, invalid/future metadata, exact freshness/expiry
+  bounds, stale empty results, isolated failures and immutable/omitted payloads.
+  Six independent HTTP tests prove preview access/setup gating, read-only fixtures,
+  normal-root query isolation, production/staging route absence and fixed demo
+  versus actual household dates. Full prior account/device, concurrency, forward
+  migration and HTTP/scheduler/worker integration coverage remains green.
+- Browser plugin not available; existing Playwright 1.65.2/system Chromium checks
+  a random-port disposable PostgreSQL app at localhost:37609. Tested 1586×992
+  accepted-concept native size, 1280×900 desktop, 390×844 phone and 1024×600 frame
+  for normal/ready screens, approved personal/display layouts and long names.
+  All five demo scenarios and scoped mixed failures pass. No unexpected console
+  or page errors; the deliberate retained-validation 422 is accounted for.
+- Browser flow: sign in → honest Today → ready preview → anchored module links
+  with native focus → explicit scenario selection/submission → stale/unavailable/
+  empty/mixed states → normal root cannot enable fixtures → Settings keyboard
+  dismissal → household dirty draft survives another tab's preview/reload with
+  value/focus/scroll unchanged → retained 422 → neutral attribution → member
+  reads/admin denial → browser request/matching approval → real personal/display
+  preference saves → all viewport captures → revoke → preview access denied →
+  cross-page module navigation → persisted 80-character household/person names.
+- Request observation confirms no browser calls to external providers and no
+  timed navigation. Screenshot/DOM checks prove meaningful content, correct
+  title, no unexpected overlay, normal scrolling, contained controls and no
+  horizontal overflow. The complete primary ready composition fits the native
+  992px viewport; optional preview controls are below it. Phone and frame use
+  ordinary scrolling. These are browser viewport checks, not physical-frame or
+  performance evidence.
+- Used `view_image` on accepted concept and latest native render in one QA pass,
+  plus phone/frame/personal captures. The design ledger records copy, structure,
+  type, palette, icons, asset treatment, spacing and responsive comparisons.
+  Fixed frame attribution squeeze, personal-shell layout and label wrapping,
+  long-name header overflow, and preview controls displacing the composition.
+  No material unexplained visual mismatch or independent review finding remains.
+- Intentional extensions: role-aware Settings/account utilities, explicit as-of/
+  source/timezone labels, demo source markings, anchored navigation until real
+  modules arrive, and optional read-only preview state controls. Normal pages
+  contain no fictional forecasts, chores, events, shopping items or games.
+- The weather strip uses a 14 KiB generated WebP backdrop; actual UI/controls
+  remain HTML/CSS/SVG. The accepted concept is never served as runtime UI.
+  Fixtures, ephemeral credentials, scripts and screenshots remain outside Git;
+  temporary fixture/server/database and scripts are removed after checks.
+  No actual household data or sibling runtime cache was read or changed.
+  Container rebuild and physical-device checks remain unclaimed. M1 is complete;
+  M2 weather is next, including its still-open provider freshness policies.

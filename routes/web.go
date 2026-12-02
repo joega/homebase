@@ -55,6 +55,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		return
 	}
 
+	route.Get("/preview/today", home.Preview).Middleware(web.MiddlewareFunc(devices.HouseholdAccess))
+
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Get("/foundation", foundation.Show).Name("foundation")
 		route.Post("/foundation/profile", foundation.Update)

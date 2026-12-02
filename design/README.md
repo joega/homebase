@@ -10,8 +10,9 @@ weather and sports summaries. It contains fictional demo content.
 
 `setup-concept-v1.png` extends that approved system to first-run setup. The
 implementation uses real HTML controls and locally served Inter/Lora fonts;
-neither concept image is served as application UI. Today composition is a later
-M1 slice; the current home state is intentionally empty after setup.
+neither concept image is served as application UI. M1d now implements Today
+composition, with honest not-connected normal states and a protected fictional
+local/testing preview.
 
 ## Setup concept brief
 
@@ -81,6 +82,52 @@ shared-display preferences preserve responsive behavior. Personal layout caps
 the shell width; shared display enlarges navigation and household typography.
 No material mismatch with the accepted system remains. Screenshots and fixtures
 are kept outside Git; physical-frame readability remains a pilot check.
+
+## Today implementation verification (M1d)
+
+Accepted spec: `design/today-concept-v1.png`, 1586×992 pixels. Final comparison
+used `view_image` on that concept and the latest Chromium screenshot at exactly
+1586×992, plus 1280×900, 390×844 and 1024×600 captures. The entire primary ready
+composition fits the native viewport; optional demo controls follow below it.
+All rendered text and controls are real HTML, CSS and SVG. The normal page
+contains no invented household/provider data.
+
+| Comparison | Concept evidence and rendered result |
+| --- | --- |
+| Copy | Today/Calendar/Chores/Shopping/Weather/Sports, Wednesday December 2, Demo household, Boston conditions/hour values, three named agenda rows, due/store totals and two abbreviation-only matchups are retained. Above-fold copy diff has only the intentional additions listed below. |
+| Layout | Same wide weather band, open agenda on the left, grouped chores/shopping on the right, shared separators and bottom sports strip. Preview controls were moved below the composition instead of pushing it down. |
+| Typography | Existing local Lora headings and Inter controls, forest ink, 34px date/42px major headings at native size, large temperature and time-aligned agenda rows. Personal-layout person labels were reduced to prevent mid-word wrapping. |
+| Palette | Existing warm paper #f6f4ee, sky edge, forest text and terracotta counts/actions. Blue band uses the standalone generated backdrop without a color overlay. |
+| Icons and asset treatment | Code-native 1.75px outline navigation/settings icons; partly-cloudy symbols and abbreviation marks. Standalone cloud texture is the only new raster; the concept bitmap is never served. No licensed team/provider logos. |
+| Spacing and containers | Same open row/separator model, highlighted first agenda row and quiet person circles. No nested feature-card grid. Native preview heading/band alignment was tuned against the reference. |
+| Responsive and interaction | Phone navigation becomes a 3×2 grid and summaries stack; frame uses compact type/rows and ordinary scrolling. Personal layout respects its capped shell on a wide viewport. All device layouts, module anchors/focus, Settings Escape dismissal, draft preservation and long names pass. |
+
+Intentional copy/workflow extensions come from the existing account/device
+requirements and the M1d contract: explicit account-aware attribution and Settings
+utilities; source/timezone/as-of labels; `(demo)` provider marking; honest
+not-connected/unavailable/confirmed-empty states; and optional explicit-submit
+preview state controls. The reference Household control opens the established
+attribution picker, while account sign-out and administrative destinations live
+in Settings. Module links jump to actual summary anchors until M2–M4 supply full
+screens. The fixed demo clock is labeled as page/sample time and never ticks.
+
+The above-the-fold copy audit found no unexplained additions, omissions or
+renaming. No material unexplained mismatch remains. The implementation was
+faithfully verified against the accepted design with these explicit functional
+extensions. Physical-frame readability/performance remains a pilot check.
+
+## Standalone weather artwork
+
+Final runtime asset: `public/images/weather-sky-v1.webp` (14 KiB), generated using
+the built-in Image Gen tool, then converted to WebP for local delivery. The
+accepted concept was a style/palette reference only, never an edit target or
+runtime asset. The original generated PNG remains in Codex's generated-images
+directory; the project references only its own WebP. Responsive cropping keeps
+the blue field readable and brings subtle clouds into the compact band.
+
+Exact generation prompt:
+
+> Create a standalone reusable background image asset for a compact weather summary band in the supplied Homebase UI reference. The reference image is STYLE/PALETTE ONLY, not an edit target and not runtime UI. Output just a clean wide landscape strip of calm muted slate-blue sky (#4b7b99 to #658fa5) with subtle soft low-contrast white-gray fair-weather clouds concentrated along the lower half, naturally softly blended, open blue negative space across the upper half. Flat frontal sky, no horizon, no ground, no sun disk, no glow, no dramatic weather, no landmarks, no icons. It must support white text across its entire surface, readable even without extra tint. NO TEXT, NO LETTERS, NO NUMBERS, NO UI, NO borders, NO mockup. Wide landscape banner aspect ratio about 6:1 if possible; otherwise wide landscape evenly covering crop for a 1500-by-125 weather band. Faithfully match the subdued cloudy blue band in the reference. Production background texture, soft photographic clouds, restrained lighting.
 
 ## Generation prompt
 
