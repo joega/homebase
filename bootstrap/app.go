@@ -12,6 +12,7 @@ import (
 	"app/attribution"
 	"app/commands"
 	"app/database/migrations"
+	devicehttp "app/handlers/devices"
 	"app/jobs"
 	"app/models"
 	"app/resources"
@@ -23,6 +24,7 @@ func Options() laravel.Options {
 		Routes: laravel.Routes{Web: routes.Web, Health: "/up"},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 			m.Web.Append(auth.Session[models.User]{})
+			m.Web.Append(web.MiddlewareFunc(devicehttp.Identify))
 			m.Web.Append(web.MiddlewareFunc(attribution.Share))
 		},
 		Views:      resources.Views,

@@ -775,3 +775,55 @@ button:disabled {
     height: 44px;
   }
 }
+
+/* Device controls share the established household form system. */
+.device-name,
+.device-flow h1 {
+  overflow-wrap: anywhere;
+}
+.pairing-label {
+  color: var(--muted);
+  margin: 28px 0 8px;
+}
+.pairing-code {
+  font: 650 clamp(26px, 6vw, 42px) / 1.4 Inter, system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  margin: 0 0 24px;
+}
+.layout-options legend {
+  font-size: 23px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.device-capabilities {
+  margin-top: 32px;
+}
+body[data-layout="personal"] .shell {
+  max-width: 1000px;
+  margin-inline: auto;
+}
+body[data-layout="display"] .home-heading h1 {
+  font-size: clamp(34px, 4vw, 48px);
+}
+body[data-layout="display"] .household-nav {
+  font-size: 18px;
+}
+body[data-layout="display"] .household-nav a {
+  min-height: 52px;
+}
+@media (min-width: 701px) {
+  body[data-layout="display"] .person-label {
+    font-size: 24px;
+  }
+  body[data-layout="display"] .people-list a {
+    padding-block: 26px;
+  }
+}
+.conflict-draft dt {
+  color: var(--muted);
+  margin-top: 12px;
+}
+.conflict-draft dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}

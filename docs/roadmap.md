@@ -21,7 +21,7 @@ shared displays can receive ordinary household capabilities without admin rights
 | Milestone | Outcome | Status |
 | --- | --- | --- |
 | 0 Foundation | Pinned framework, templates/fragments, forms/validation/CSRF, sign-in, PostgreSQL, queue/scheduler, restart/build evidence | Complete |
-| 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | M1a/M1b complete; M1c devices in progress |
+| 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | M1a/M1b/M1c complete; Today composition next |
 | 2 Weather | Shared validated ten-day forecasts, site-inspired browser UI, independent official alerts/AQ, observed US radar, Today summary | Planned |
 | 3 Sports | Following, eight leagues, scores, supported standings, game details, schedules, Today summary | Planned |
 | 4 Household tools | Calendar/recurrence, chores/history/charts, shopping/stores and integrated Today summaries | Planned |
@@ -89,6 +89,8 @@ reconciliation; pointing back to an old database alone would lose changes.
 - 2026-12-02: User requested frequent commits. Checkpoint each verified slice. Initial session restrictions required host-terminal setup; filesystem and network access were subsequently restored so the lead can commit directly.
 - 2026-12-02: User approved the paper/sky Today direction. M1a extends it to setup and sign-in using local fonts and real HTML controls. Full Today composition remains later in M1.
 
+- 2026-12-02: M1c implemented and verified: durable hashed browser credentials, pending matching-code approval, revocation checked per request, optional attribution capability and independent versioned layout preferences. Today composition remains M1d.
+
 ## Latest verification
 
 The foundation passes formatting, vet, SQLite feature tests, binary build and
@@ -115,8 +117,19 @@ concurrency/forward migration tests, build and Compose validation pass.
 Playwright checks pass at 1280×900, 390×844 and 1024×600, including two-tab
 conflicts, untouched dirty-form focus, selection persistence, archive fallback
 and member denial. Independent review found no blocker. Container rebuild for
-these slices and physical-frame validation are not claimed. Device approval and
-preferences are the next bounded slice; full Today composition follows.
+these slices and physical-frame validation are not claimed. M1c device approval/preferences is complete as recorded below; full Today composition follows.
+
+M1c adds named browser requests, matching-code administrator approval, terminal
+revocation, optional attribution and independently versioned device layouts.
+Durable credentials are encrypted in HttpOnly cookies and stored only as hashes.
+Every request checks saved access; changed permission grants reset attribution.
+All SQLite/PostgreSQL feature suites, real independent-pool concurrency,
+forward migration and HTTP/background integration, vet, build and Compose checks
+pass. Browser checks pass desktop, phone and frame viewports, including dirty
+form focus/scroll, two-tab draft recovery, tamper denial, independent layouts,
+account/device separation and revocation of copied credentials. Independent
+review fixes are verified. No actual household database was used. Container
+rebuild and physical-device checks are not claimed; M1d Today composition is next.
 
 ## Source audit findings
 
@@ -143,5 +156,3 @@ six-hour stale forecast fallback; Home HQ expires current conditions after two
 hours. Do not silently equate the two. Official alerts and AQ remain independent
 of forecast failures. Native radar controllers cannot be shared unchanged across
 concurrent browsers.
-
-- 2026-12-02: M1c contract established: durable hashed browser credentials, pending matching-code approval, revocation checked per request, optional attribution capability and independent versioned layout preferences. Today composition remains M1d.

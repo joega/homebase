@@ -69,6 +69,19 @@ The three working destinations are now linked. Full module navigation still
 waits for real module screens. No material mismatch with the approved shared
 system remains; physical frame/browser support is a later pilot check.
 
+## Devices extension verification
+
+M1c uses the existing open form column, paper/sky palette, local Lora/Inter,
+terracotta actions and native radio/checkbox controls. Screenshots reviewed at
+1280×900, 390×844 and 1024×600 cover pending matching codes, approved layout
+preferences, retained conflict choices and administrator device lists. Matching
+codes remain readable; 80-character names wrap; navigation and controls stay
+inside the paper shell with ordinary vertical scrolling. Automatic/personal/
+shared-display preferences preserve responsive behavior. Personal layout caps
+the shell width; shared display enlarges navigation and household typography.
+No material mismatch with the accepted system remains. Screenshots and fixtures
+are kept outside Git; physical-frame readability remains a pilot check.
+
 ## Generation prompt
 
 Create a high-fidelity complete desktop app screenshot design concept for

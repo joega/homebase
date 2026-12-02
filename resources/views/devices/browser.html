@@ -1,0 +1,49 @@
+{{template "layout" .}}
+{{define "title"}}This device · Homebase{{end}}
+{{define "content"}}
+<section class="settings-flow device-flow">
+    <p class="eyebrow">A place for every screen</p>
+    <h1>This device</h1>
+    {{with .Status}}<p class="notice" role="status">{{.}}</p>{{end}}
+    {{if not .Ready}}
+    <p class="lead">Your household is not ready yet. An administrator needs to finish setup before devices can request access.</p>
+    <a href="/login">Sign in to set up Homebase</a>
+    {{else if not .Device}}
+    <p class="lead">Give this browser a name, then ask a household administrator to approve it.</p>
+    <p class="field-help">Approval lets a shared screen open the household without an account sign-in. Each browser has its own device identity.</p>
+    <form method="post" action="/device" class="stacked-form">
+        {{csrfField}}
+        <div class="field"><label for="device-name">Device name</label><input id="device-name" name="name" value="{{.Name}}" maxlength="80" autocomplete="off" placeholder="Kitchen display" required aria-describedby="name-error"{{if error "name"}} aria-invalid="true"{{end}}><span class="field-error" id="name-error" role="alert">{{error "name"}}</span></div>
+        <button class="primary-button" type="submit">Request access</button>
+    </form>
+    {{else}}
+    <p class="lead device-name">{{.Device.Name}}</p>
+    {{if .Pending}}
+    <div class="notice"><strong>Waiting for approval</strong><p>On a signed-in administrator’s browser, open Devices and choose this device. Enter the code below to match the request.</p></div>
+    <p class="pairing-label">Matching code</p><p class="pairing-code" aria-label="Matching code">{{.Device.PairingCode}}</p>
+    <p class="field-help">Requests expire after 24 hours. Check again after the administrator approves this screen.</p>
+    <a class="primary-button compact-button" href="/device">Check approval</a>
+    {{else if .Approved}}
+    <p class="notice" role="status"><strong>Approved shared device</strong><br>Can view your household. {{if .Device.AllowAttribution}}Can choose a person for attribution.{{else}}Person attribution is disabled.{{end}} Household administration requires an administrator’s account.</p>
+    <a class="back-link" href="/">Open household →</a>
+    <h2>Make this screen feel at home</h2>
+    <p class="field-help">Layout is saved for this browser’s device. Other screens and household records keep their own settings.</p>
+    {{if .Conflict}}<div class="notice conflict" role="alert"><strong>Your changes haven’t been saved.</strong><p>These preferences changed in another tab. Your choice is kept below. <a href="/device">Load the saved preferences</a> before editing again.</p></div>{{end}}
+    <form method="post" action="/device/preferences">
+        {{csrfField}}{{methodField "PATCH"}}<input type="hidden" name="version" value="{{.Version}}">
+        {{with error "version"}}<p class="field-error" role="alert">{{.}}</p>{{end}}
+        <fieldset class="person-options layout-options"><legend>Layout</legend>
+            <label><input type="radio" name="layout" value="auto"{{if eq .Layout "auto"}} checked{{end}}><span>Automatic<small>Use the space available on this screen.</small></span></label>
+            <label><input type="radio" name="layout" value="personal"{{if eq .Layout "personal"}} checked{{end}}><span>Personal<small>A focused, narrower view for a desk or phone.</small></span></label>
+            <label><input type="radio" name="layout" value="display"{{if eq .Layout "display"}} checked{{end}}><span>Shared display<small>Roomier text and controls for a screen at home.</small></span></label>
+        </fieldset>
+        {{with error "layout"}}<p class="field-error" role="alert">{{.}}</p>{{end}}
+        <button class="primary-button" type="submit"{{if .Conflict}} disabled{{end}}>Save device preferences</button>
+    </form>
+    {{else}}
+    <div class="notice conflict" role="alert"><strong>{{if eq .Device.State "revoked"}}Device access revoked{{else}}Device request expired{{end}}</strong><p>This browser no longer has device access. Forget this device below to make a new request.</p></div>
+    {{end}}
+    <section class="archive-section"><h2>Forget this browser</h2><p class="field-help">This browser will need a new approval. The saved device stays in the administrator’s list. Revoke it there to end its access everywhere.</p><form method="post" action="/device/forget">{{csrfField}}<button class="secondary-button" type="submit">Forget this device</button></form></section>
+    {{end}}
+</section>
+{{end}}

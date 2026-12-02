@@ -95,10 +95,9 @@ use the approved shared typography, palette, controls and spacing.
 
 ## Outcomes
 
-M1a and M1b are complete: backend, HTTP and product browser checks pass,
+M1a, M1b and M1c are complete: backend, HTTP and product browser checks pass,
 independent review fixes are verified, and separate backend/UI commits are
-integrated into `main`. Device approval and the full Today composition remain
-subsequent M1 slices;
+integrated into `main`. Full Today composition remains M1d;
 the whole M1 milestone is not complete.
 
 ## M1b contract
@@ -200,13 +199,53 @@ the whole M1 milestone is not complete.
 - [x] Domain authorization, expiry and independent versioned preference checks.
 - [x] Independent-pool PostgreSQL approval/revocation and preference races.
 - [x] M1b forward migration preserves existing household/people/account identity.
-- [ ] HTTP integration and permission/forgery/CSRF/error behavior verified.
-- [ ] Complete SQLite/PostgreSQL suites, integration, vet, build and Compose pass.
-- [ ] Desktop/phone/1024×600 browser flow and independent review pass.
+- [x] HTTP integration and permission/forgery/CSRF/error behavior verified.
+- [x] Complete SQLite/PostgreSQL suites, integration, vet, build and Compose pass.
+- [x] Desktop/phone/1024×600 browser flow and independent review pass.
 
 ## M1c progress
 
 - 2026-12-02: Domain/model/forward migration and independent PostgreSQL tests
   implemented under the agreed contract. Focused SQLite feature tests, domain
-  vet and five PostgreSQL integration tests pass. HTTP/UI integration is in
-  progress; the whole slice is not yet complete.
+  vet and five PostgreSQL integration tests pass. HTTP/UI integration was still in
+  progress at that checkpoint; final verification is recorded below.
+
+## M1c verification
+
+- 2026-12-02: Backend checkpoint `4ca6248` adds the domain, schema, feature tests
+  and five independent-pool PostgreSQL tests. Lead HTTP/UI integration extends
+  the existing shell and leaves account-only administration intact.
+- Final `make check`, `make test-postgres`, `make test-integration`, `make build`
+  and `docker compose config --quiet` pass with `GOCACHE=/tmp/homebase-go-cache`
+  (the default cache is read-only). PostgreSQL uses only dedicated disposable
+  test databases. The full integration suite includes real HTTP, database
+  sessions and scheduler/worker behavior, approval/revocation and preference
+  races, restart/expiry and the M1b-to-M1c forward migration.
+- Browser plugin not available; existing Playwright 1.65.2 with system Chromium
+  checks a disposable PostgreSQL-backed app on random localhost port 45509.
+  Viewports: 1280×900 desktop, 390×844 phone and 1024×600 frame. Page identity,
+  meaningful content, no unexpected framework overlay, console, screenshots and
+  interactions pass. Full-page screenshots additionally verify normal scrolling
+  and containment; these do not prove physical frame compatibility.
+- Verified browser path: guest request → pending code → administrator wrong-code
+  422/retained input → matching-code approval → explicit Check approval → layout
+  save/reload → independent read-only second device → attribution selection →
+  permission off/on without device visit resets to Household → two-tab preference
+  409/draft recovery → two-tab authority 409/recovery → member sign-in takes
+  priority without elevation → sign-out retains only device access → revoke →
+  copied credentials both lose access → explicit forget → fresh request.
+- Browser checks also prove encrypted HttpOnly/SameSite cookie and lifetime,
+  tampered-cookie rejection, absent cross-device preference changes, untouched
+  dirty choice/focus/scroll during another-tab save and valid 80-character names
+  wrapping. Expected 422/409/403 responses and a framework permission-error page's
+  default `/favicon.ico` 404 are accounted for; no unexpected console/page errors.
+- Independent reviews found and verified two fixes: device lists now derive an
+  expiry-aware status; session device attribution binds to the authority version
+  so a later grant never resurrects an old choice. Stale approval/revocation
+  pages explicitly retain their requested action and choices even after state
+  changes. Final review has no unresolved findings.
+- Browser fixtures, scripts, secrets and screenshots stay outside Git; the
+  fixture server and random scratch database are removed after verification.
+  No existing household data, provider cache or credentials were inspected.
+  Container rebuild and physical-device validation remain later work. M1c is
+  complete; full Today composition (M1d) is the next slice.

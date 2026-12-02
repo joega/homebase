@@ -41,7 +41,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	status, _ := r.Session().Value[string]("status")
-	return web.View("people.index", IndexPage{People: people, CanManage: models.CurrentUser(r).Role == models.RoleAdmin, Status: status}).WithHeader("Cache-Control", "no-store")
+	return web.View("people.index", IndexPage{People: people, CanManage: canManage(r), Status: status}).WithHeader("Cache-Control", "no-store")
 }
 
 func Create(r *web.Request) *web.Response {
@@ -83,7 +83,7 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return render(Form{ID: person.ID, Name: person.Name, Version: person.Version, Archived: person.ArchivedAt != nil, CanManage: models.CurrentUser(r).Role == models.RoleAdmin})
+	return render(Form{ID: person.ID, Name: person.Name, Version: person.Version, Archived: person.ArchivedAt != nil, CanManage: canManage(r)})
 }
 
 func Update(r *web.Request) *web.Response  { return mutate(r, false) }
@@ -138,4 +138,9 @@ func personID(r *web.Request) (int64, error) {
 		return 0, web.Errorf(http.StatusNotFound, "Person not found.")
 	}
 	return id, nil
+}
+
+func canManage(r *web.Request) bool {
+	user := models.CurrentUser(r)
+	return user != nil && user.Role == models.RoleAdmin
 }

@@ -4,7 +4,7 @@
 <section class="settings-flow">
     <p class="eyebrow">A personal touch</p><h1>Who’s using Homebase?</h1>
     <p class="lead">Choose a person for attribution in this browser session.</p>
-    <p class="field-help">You remain signed in as {{with user}}{{.Name}}{{end}}. Your account permissions stay the same.</p>
+    <p class="field-help">{{with user}}You remain signed in as {{.Name}}. Your account permissions stay the same.{{else}}You’re using an approved shared device. Choosing a person keeps the same device permissions.{{end}}</p>
     {{if .Invalid}}<p class="notice conflict" role="alert">That person is no longer available. Choose an active person or Household.</p>{{end}}
     <form method="post" action="/attribution">
         {{csrfField}}

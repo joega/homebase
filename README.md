@@ -5,7 +5,7 @@ server-rendered templates, htmx and PostgreSQL. It will run on a home server,
 reachable over the LAN and private VPN, with layouts for shared displays,
 computers and phones.
 
-The foundation, household setup and people/settings slices are available.
+The foundation, household setup, people/settings and device slices are available.
 An explicitly provisioned administrator can name the home, select its time zone
 and optionally create a separate household profile. Members can sign in to the
 shared homepage, browse people and choose attribution for their browser session.
@@ -37,7 +37,7 @@ and at most 72 UTF-8 bytes; it never takes passwords as command-line arguments.
 There is no public registration endpoint. `--admin` explicitly grants the new
 account administrator authority; omitting it creates a member. Existing M0
 accounts remain members. Household profiles are separate from account roles.
-Display pairing and permission management are subsequent M1 slices.
+Shared displays use a separate administrator-approved browser identity.
 
 Open <http://localhost:8000>, sign in as the administrator and complete household
 setup. The browser suggests its time zone, which you can change before saving.
@@ -53,6 +53,25 @@ person preserves their identity, account link and history, while excluding them
 from new attribution choices. The **Attributing to** selector affects this browser
 session only and never changes the signed-in account's permissions. Selecting
 Household explicitly keeps attribution neutral even for a linked account.
+
+To approve a shared screen, open **This device** (or `/device`) on that browser,
+name it and request access. In a separate administrator session, open **Devices**,
+choose the request and enter the matching code shown on the screen. Requests
+expire after 24 hours. Approval grants household viewing, with an optional
+permission to choose a person for attribution. It never grants household
+administration. Signed-in accounts retain their separate permissions; signing
+out leaves independently approved device access available.
+
+Approved devices can save automatic, personal or shared-display layouts under
+**This device**. Preferences belong to that browser identity, persist across
+sessions and use conflict detection. Selecting a person grants no permissions;
+a changed device permission grant starts attribution at Household. An
+administrator can revoke device access, effective on its next request. Revoked
+records and preferences remain for review; restoring access requires a new
+request. **Forget this device** removes this browser's credential. Revoke its
+saved record to end access everywhere. Device credentials expire after 180 days
+without automatic renewal. Use accounts to perform ordinary writes until later
+modules define their explicit device capabilities.
 
 For the original evaluation, visit `/foundation` and save your account name.
 That form works as normal HTML and as an htmx fragment. Invalid htmx submissions

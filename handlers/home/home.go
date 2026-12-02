@@ -23,7 +23,7 @@ func Show(r *web.Request) *web.Response {
 	}
 	user := models.CurrentUser(r)
 	if household == nil {
-		if user.Role == models.RoleAdmin {
+		if user != nil && user.Role == models.RoleAdmin {
 			return web.Redirect("/setup")
 		}
 		return web.View("home.pending", nil).WithHeader("Cache-Control", "no-store")

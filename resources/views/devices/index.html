@@ -1,0 +1,14 @@
+{{template "layout" .}}
+{{define "title"}}Devices · Homebase{{end}}
+{{define "content"}}
+<section class="people-flow">
+    <p class="eyebrow">Screens around your home</p><h1>Devices</h1>
+    <p class="lead">Approve the screens you know. Revoke access whenever a device leaves your household.</p>
+    <p class="field-help">On the new screen, open <strong>/device</strong> and request access. Match its code before approving it here. Approval grants household viewing; choosing attribution is optional.</p>
+    <ul class="people-list device-list">
+    {{range .Devices}}<li><a href="/devices/{{.ID}}"><span class="person-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></span><span class="person-label">{{.Name}}<span class="person-status">{{.Status}} · {{.Layout}} layout</span></span><span aria-hidden="true">→</span></a></li>
+    {{else}}<li class="empty-list">No device requests yet. Open Homebase on your shared screen to get started.</li>{{end}}
+    </ul>
+    <p class="field-help">Device approval never creates an account or grants household administration. Device access expires after 180 days and requires a fresh request.</p>
+</section>
+{{end}}

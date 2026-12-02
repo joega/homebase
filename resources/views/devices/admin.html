@@ -1,0 +1,29 @@
+{{template "layout" .}}
+{{define "title"}}Device access · Homebase{{end}}
+{{define "content"}}
+<section class="settings-flow device-flow">
+    <a class="back-link" href="/devices">← Devices</a>
+    <p class="eyebrow">Device access</p><h1>{{.Device.Name}}</h1>
+    <p class="lead">{{if .Pending}}Waiting for your approval{{else if .Approved}}Approved shared device{{else if eq .Device.State "revoked"}}Access revoked{{else}}Access expired{{end}}</p>
+    {{with .Status}}<p class="notice" role="status">{{.}}</p>{{end}}
+    {{if .Conflict}}<div class="notice conflict" role="alert"><strong>Your changes haven’t been saved.</strong><p>Device access changed while you were editing. Your request is kept below. <a href="/devices/{{.Device.ID}}">Load the saved device</a> before editing again.</p><dl class="conflict-draft"><dt>Requested action</dt><dd>{{.Action}}</dd>{{if eq .Action "Approve device"}}<dt>Matching code</dt><dd>{{.Code}}</dd>{{end}}{{if ne .Action "Revoke device access"}}<dt>Allow choosing a person</dt><dd>{{if .AllowAttribution}}Yes{{else}}No{{end}}</dd>{{end}}</dl></div>{{end}}
+    {{with error "version"}}<p class="field-error" role="alert">{{.}}</p>{{end}}
+    {{if .Pending}}
+    <p class="field-help">Only approve a screen you recognize. Enter the matching code shown on its “This device” page.</p>
+    <form method="post" action="/devices/{{.Device.ID}}/approve">
+        {{csrfField}}<input type="hidden" name="version" value="{{.Version}}">
+        <div class="field"><label for="matching-code">Matching code</label><input id="matching-code" name="code" value="{{.Code}}" maxlength="8" autocomplete="off" spellcheck="false" required aria-describedby="code-error"{{if error "code"}} aria-invalid="true"{{end}}><span class="field-error" id="code-error" role="alert">{{error "code"}}</span></div>
+        <div class="profile-choice"><input id="allow-attribution" name="allow_attribution" type="checkbox" value="true"{{if .AllowAttribution}} checked{{end}}><div><label for="allow-attribution">Allow choosing a person</label><p>People provide attribution. This does not grant an account or administration rights.</p></div></div>
+        <button class="primary-button" type="submit"{{if .Conflict}} disabled{{end}}>Approve device</button>
+    </form>
+    {{else if .Approved}}
+    <dl class="settings-details"><dt>Access</dt><dd>View household</dd><dt>Layout</dt><dd>{{.Device.Layout}} · chosen on that device</dd></dl>
+    <form class="device-capabilities" method="post" action="/devices/{{.Device.ID}}/attribution">
+        {{csrfField}}<input type="hidden" name="version" value="{{.Version}}">
+        <div class="profile-choice"><input id="allow-attribution" name="allow_attribution" type="checkbox" value="true"{{if .AllowAttribution}} checked{{end}}><div><label for="allow-attribution">Allow choosing a person</label><p>Only controls attribution on this device. All household administration still requires an administrator’s account.</p></div></div>
+        <button class="primary-button" type="submit"{{if .Conflict}} disabled{{end}}>Save device access</button>
+    </form>
+    {{else}}<p class="field-help">Make a new request on the screen to restore access. This request cannot be approved again.</p>{{end}}
+    {{if .Revocable}}<section class="archive-section"><h2>Revoke this device</h2><p class="field-help">The device loses household access on its next request. Signed-in accounts keep their separate permissions. The device record and preferences are retained.</p><form method="post" action="/devices/{{.Device.ID}}/revoke">{{csrfField}}<input type="hidden" name="version" value="{{.Version}}"><button class="secondary-button" type="submit"{{if .Conflict}} disabled{{end}}>Revoke device access</button></form></section>{{end}}
+</section>
+{{end}}

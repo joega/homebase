@@ -14,13 +14,14 @@ import (
 	"go.laravel.com/validation"
 	"go.laravel.com/web"
 
+	"app/devices"
 	"app/models"
 )
 
 var ErrConflict = errors.New("the person was changed or archived by another request")
 
 func List(ctx context.Context, includeArchived bool) ([]models.Person, error) {
-	if err := auth.Authenticated(ctx); err != nil {
+	if err := devices.RequireRead(ctx); err != nil {
 		return nil, err
 	}
 	query := model.Query[models.Person]().WhereEq("household_id", int64(1))
@@ -32,7 +33,7 @@ func List(ctx context.Context, includeArchived bool) ([]models.Person, error) {
 
 // Find includes archived people so historical references remain resolvable.
 func Find(ctx context.Context, id int64) (models.Person, error) {
-	if err := auth.Authenticated(ctx); err != nil {
+	if err := devices.RequireRead(ctx); err != nil {
 		return models.Person{}, err
 	}
 	return find(ctx, id)

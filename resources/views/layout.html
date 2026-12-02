@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/app.css">
     <script src="/app.js" defer></script>
 </head>
-<body>
+<body data-layout="{{with shared "deviceLayout"}}{{.}}{{else}}auto{{end}}">
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="shell">
     <header class="app-header">
@@ -21,11 +21,13 @@
             <span class="account-name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/></svg><span>{{.Name}}</span></span>
             <form method="post" action="/logout">{{csrfField}}<button class="text-button" type="submit">Sign out</button></form>
         </div>
+        {{else}}
+        <div class="account-menu"><a class="text-button" href="/login">Sign in</a></div>
         {{end}}
     </header>
     {{if shared "householdReady"}}
     <nav class="household-nav" aria-label="Household">
-        <div><a href="/">Home</a><a href="/people">People</a><a href="/settings/household">Household settings</a></div>
+        <div><a href="/">Home</a><a href="/people">People</a>{{with user}}<a href="/settings/household">Household settings</a>{{end}}{{if shared "canManageHousehold"}}<a href="/devices">Devices</a>{{end}}<a href="/device">This device</a></div>
         {{with shared "attribution"}}<a class="attribution-link" href="/attribution">Attributing to: <strong>{{.Name}}</strong></a>{{end}}
     </nav>
     {{end}}

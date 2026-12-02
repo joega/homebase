@@ -5,8 +5,10 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
+	"go.laravel.com/web"
 
 	"app/handlers/attribution"
+	"app/handlers/devices"
 	"app/handlers/foundation"
 	"app/handlers/home"
 	"app/handlers/householdsettings"
@@ -20,20 +22,33 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Post("/login", sessions.Store).
 		Middleware(middleware.ThrottlePerMinute(5).WithBucket("login"))
 	route.Post("/logout", sessions.Destroy).Middleware(auth.Authenticate{})
-	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+	route.Get("/device", devices.Show)
+	route.Post("/device", devices.Register).Middleware(middleware.ThrottlePerHour(5).WithBucket("device-registration"))
+	route.Post("/device/forget", devices.Forget)
+	route.Patch("/device/preferences", devices.Preferences)
+	route.Middleware(web.MiddlewareFunc(devices.HouseholdAccess)).Group(func(route *routing.Router) {
 		route.Get("/", home.Show).Name("dashboard")
+		route.Get("/people", people.Index)
+		route.Get("/people/{person}", people.Show)
+	})
+	route.Middleware(web.MiddlewareFunc(devices.AttributionAccess)).Group(func(route *routing.Router) {
+		route.Get("/attribution", attribution.Show)
+		route.Post("/attribution", attribution.Store)
+	})
+	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+		route.Get("/devices", devices.Index)
+		route.Get("/devices/{device}", devices.Inspect)
+		route.Post("/devices/{device}/approve", devices.Approve)
+		route.Post("/devices/{device}/revoke", devices.Revoke)
+		route.Post("/devices/{device}/attribution", devices.SetAttribution)
 		route.Get("/setup", setup.Create).Name("setup")
 		route.Post("/setup", setup.Store)
 		route.Get("/settings/household", householdsettings.Show)
 		route.Patch("/settings/household", householdsettings.Update)
-		route.Get("/people", people.Index)
 		route.Get("/people/create", people.Create)
 		route.Post("/people", people.Store)
-		route.Get("/people/{person}", people.Show)
 		route.Patch("/people/{person}", people.Update)
 		route.Post("/people/{person}/archive", people.Archive)
-		route.Get("/attribution", attribution.Show)
-		route.Post("/attribution", attribution.Store)
 	})
 
 	if cfg.App.Env != config.Local && cfg.App.Env != config.Testing {
