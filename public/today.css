@@ -870,3 +870,5 @@ body[data-layout="display"] .snapshot-note {
 @media(max-width:700px) { .connected-sports .sports-games { grid-template-columns: minmax(0,1fr); } }
 .today-sports-game .today-game-details { font-size: 13px; min-height: 44px; display: inline-flex; align-items: center; }
 .today-sports-sources { display: flex; gap: 8px 24px; flex-wrap: wrap; margin-top: 8px; }
+.today-calendar-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+.event-title h3 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }

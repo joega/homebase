@@ -24,7 +24,7 @@ shared displays can receive ordinary household capabilities without admin rights
 | 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | Complete |
 | 2 Weather | Shared validated ten-day forecasts, site-inspired browser UI, independent official alerts/AQ, observed US radar, Today summary | Complete — verification in `002-weather.md` |
 | 3 Sports | Following, eight leagues, scores, supported standings, game details, schedules, Today summary | Complete — verification in `003-sports.md` |
-| 4 Household tools | Calendar/recurrence, chores/history/charts, shopping/stores and integrated Today summaries | In progress — Calendar active in `004-household-tools.md` |
+| 4 Household tools | Calendar/recurrence, chores/history/charts, shopping/stores and integrated Today summaries | In progress — Calendar complete; Chores/Shopping active in `004-household-tools.md` |
 | 5 Migration and pilot | Dry-run importer, reconciliation, restore rehearsal, home-server deployment, physical-device pilot | Planned |
 | 6 Cutover | Final backup/import, verified data, device homepage changes and recovery procedure | Planned |
 
@@ -205,3 +205,9 @@ supplied model validity and shared refresh/backoff; detailed policies are in the
 active weather plan. The website’s six-hour stale fallback is not inherited.
 Official alerts and AQ remain independent of forecast failures. Native radar
 controllers cannot be shared unchanged across concurrent browsers.
+
+M4a Calendar is complete: preserved recurrence, four views, replay/CAS whole-series
+editing, explicit browser preferences and expiring Today agenda pass SQLite,
+PostgreSQL, independent-pool integration, browser and review checks. Chores and
+Shopping backend checkpoints are verified; their UI/Today integration follows.
+Detailed acceptance and visual evidence are in `004-household-tools.md`.

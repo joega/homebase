@@ -9,9 +9,9 @@ choices use established contracts. Pause only for critical decisions or a step
 requiring the user's access/physical check. M5 migration/pilot and M6 cutover
 follow verified M4 slices; actual household cutover requires concrete evidence.
 
-1. **M4a Calendar — active:** event CRUD, four legacy views, recurrence,
+1. **M4a Calendar — complete:** event CRUD, four legacy views, recurrence,
    attribution, concurrency, Today and browser preferences.
-2. **M4b Chores:** routines, recurrence/due state, idempotent cycle completion,
+2. **M4b Chores — active:** routines, recurrence/due state, idempotent cycle completion,
    reopen, retained credits/history, eligibility and charts.
 3. **M4c Shopping:** quantities, stores, picked-up attribution, idempotence and
    snapshot-scoped clearing. Finish integrated Today and M4 acceptance.
@@ -72,7 +72,7 @@ follow verified M4 slices; actual household cutover requires concrete evidence.
 ## Acceptance
 
 - [x] M4a domain/recurrence/identity/attribution/CAS and timezone races.
-- [ ] M4a four rendered views, forms/details, Today, preferences and browser QA.
+- [x] M4a four rendered views, forms/details, Today, preferences and browser QA.
 - [ ] M4b due/completion/reopen/retained-history/eligibility/chart behavior.
 - [ ] M4c shopping/stores/idempotence/snapshot-scoped clearing.
 - [ ] Integrated Today and permissions across accounts/devices/people.
@@ -111,3 +111,31 @@ follow verified M4 slices; actual household cutover requires concrete evidence.
   fail, and administrator rename/archive/restore uses CAS. SQLite/PostgreSQL
   domain checks and five independent-pool PostgreSQL race/forward-migration
   groups pass. Rendered lists, review forms and Today remain pending.
+
+### Calendar final evidence
+
+- All four views, overlap/overflow complete-agenda links, 42 Monday-first month
+  cells, empty/long/busy previews and native HTML controls are verified in
+  Chromium at 1528×1029 concept size, 1280×900, 390×844 and 1024×600.
+- Actual disposable PostgreSQL browser flow passes create/replay, selected
+  recurrence occurrence versus original anchor, assignment, all-day events,
+  ended-event filtering, retained DST422/edit409/timezone409 drafts, independent
+  browser defaults, ordinary member writes, reviewed whole-series removal and
+  retained activity. No timed requests replace dirty forms, focus or scroll.
+- Final browser checks verify actual empty-agenda claims and footer labels retire
+  after freshness/hard expiry with no network. Individual event expiry, all-day
+  retention, bounded-more count, independent provider sections and one local timer
+  also pass. No-JavaScript create and default-mode controls pass.
+- Independent review fixes original creation metadata in retained error forms
+  (read server-side even after soft removal) and retirement of the empty footer
+  label. SQLite/PostgreSQL regressions, full integration after historical fixture
+  repair, binary build and Compose configuration pass. No physical frame or
+  rebuilt-container runtime claim.
+- Design comparison ledger: cream panel/sky surround and serif hierarchy retained;
+  date controls/view tabs/default control follow concept; three timeline lanes
+  and all-day strip retain hierarchy; event tones and person/location metadata
+  retained; complete-agenda links remain visible. Intentional extensions preserve
+  the existing app nav/icons/Inter, use honest disabled preview Add controls,
+  explicitly label static read-as-of time and original blank end, and provide
+  scrollable phone/week/month layouts rather than unreadable condensed cells.
+  Copy, all-day/timed distinctions and unknown creator/time are checked.

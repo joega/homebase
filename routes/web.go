@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/attribution"
+	calendarhttp "app/handlers/calendar"
 	"app/handlers/devices"
 	"app/handlers/foundation"
 	"app/handlers/home"
@@ -37,6 +38,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/weather/radar", weatherhttp.Radar).Middleware(middleware.ThrottlePerMinute(6).WithBucket("weather-radar"))
 		route.Get("/weather/radar/image", weatherhttp.RadarImage)
 		route.Get("/sports", sportshttp.Show)
+		route.Get("/calendar", calendarhttp.Show)
+		route.Get("/calendar/events/{event}", calendarhttp.Detail).Where("event", routing.Number)
+		route.Post("/calendar/preferences", calendarhttp.Preferences)
 		route.Post("/sports/load", sportshttp.Load).Middleware(middleware.ThrottlePerMinute(6).WithBucket("sports-demand"))
 		route.Get("/people", people.Index)
 		route.Get("/people/{person}", people.Show)
@@ -59,6 +63,12 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/settings/weather/disconnect", weathersettings.Disconnect)
 		route.Post("/weather/refresh", weatherhttp.Refresh).Middleware(middleware.ThrottlePerMinute(3).WithBucket("weather-refresh"))
 		route.Get("/settings/sports", sportssettings.Show)
+		route.Get("/calendar/events/create", calendarhttp.Create)
+		route.Post("/calendar/events", calendarhttp.Store).Middleware(middleware.ThrottlePerMinute(20).WithBucket("calendar-create"))
+		route.Get("/calendar/events/{event}/edit", calendarhttp.Edit)
+		route.Patch("/calendar/events/{event}", calendarhttp.Update)
+		route.Get("/calendar/events/{event}/remove", calendarhttp.ConfirmRemove)
+		route.Post("/calendar/events/{event}/remove", calendarhttp.Remove)
 		route.Post("/settings/sports", sportssettings.Update).Middleware(middleware.ThrottlePerMinute(6).WithBucket("sports-settings"))
 		route.Post("/settings/sports/teams", sportssettings.LoadTeams).Middleware(middleware.ThrottlePerMinute(6).WithBucket("sports-teams"))
 		route.Patch("/settings/household", householdsettings.Update)
@@ -79,6 +89,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/preview/weather/radar", weatherhttp.PreviewRadar)
 		route.Get("/preview/weather/radar/image", weatherhttp.PreviewRadarImage)
 		route.Get("/preview/sports", sportshttp.Preview)
+		route.Get("/preview/calendar", calendarhttp.Preview)
+		route.Get("/preview/calendar/events/{event}", calendarhttp.PreviewDetail)
+		route.Post("/preview/calendar/preferences", calendarhttp.PreviewPreferences)
 		route.Post("/preview/sports/load", sportshttp.PreviewLoad)
 	})
 

@@ -8,7 +8,6 @@ import (
 	"io"
 	"log/slog"
 	"reflect"
-	"strings"
 	"testing"
 	"time"
 
@@ -166,10 +165,9 @@ func TestCalendarPostgresForwardMigrationPreservesM3ProvidersAndAuthority(t *tes
 	options := bootstrap.Options()
 	prior := []db.Migration{}
 	for _, m := range options.Migrations {
-		if strings.Contains(m.Name, "create_calendar") {
-			break
+		if m.Name < "2026_12_02_000005_create_calendar" {
+			prior = append(prior, m)
 		}
-		prior = append(prior, m)
 	}
 	options.Migrations = prior
 	options.Env = config.NewEnv(vars)

@@ -93,12 +93,14 @@ type Weather struct {
 }
 
 type Event struct {
-	Time     string
-	Title    string
-	Detail   string
-	Person   string
-	Initials string
-	Tone     string
+	Time      string
+	Title     string
+	Detail    string
+	Person    string
+	Initials  string
+	Tone      string
+	URL       string
+	ExpiresAt int64
 }
 
 type Group struct {
@@ -136,6 +138,7 @@ type Summaries struct {
 	Alerts           AlertSummary
 	Weather          Weather
 	AgendaSnapshot   Snapshot
+	AgendaMore       int
 	Events           []Event
 	ChoresSnapshot   Snapshot
 	Chores           []Group
@@ -161,6 +164,8 @@ type Page struct {
 	Weather        Weather
 	WeatherStatus  Status
 	AgendaStatus   Status
+	AgendaSnapshot Snapshot
+	AgendaMore     int
 	ChoresStatus   Status
 	ShoppingStatus Status
 	SportsStatus   Status
@@ -194,6 +199,8 @@ func Compose(name, timezone string, now time.Time, summaries Summaries) (Page, e
 		SportsStatus:   Assess(summaries.SportsSnapshot, now, zone),
 	}
 	page.Alerts.Items = slices.Clone(summaries.Alerts.Items)
+	page.AgendaSnapshot = summaries.AgendaSnapshot
+	page.AgendaMore = summaries.AgendaMore
 	page.SportsFeeds = slices.Clone(summaries.SportsFeeds)
 	page.SportsMessage = summaries.SportsMessage
 	if page.WeatherStatus.ShowData {

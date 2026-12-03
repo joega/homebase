@@ -6,6 +6,7 @@ import (
 	"go.laravel.com/date"
 	"go.laravel.com/web"
 
+	"app/calendar"
 	"app/households"
 	"app/models"
 	"app/services"
@@ -30,6 +31,10 @@ func Show(r *web.Request) *web.Response {
 		unit = c.Value
 	}
 	summaries := today.Disconnected()
+	summaries.AgendaSnapshot, summaries.Events, summaries.AgendaMore, err = calendar.TodaySummary(r)
+	if err != nil {
+		return web.Fail(err)
+	}
 	summaries.Weather, summaries.Alerts = weather.TodaySummary(reading, date.Now(r), unit)
 	summaries.SportsSnapshot, summaries.Games, summaries.SportsFeeds, summaries.SportsMessage, err = services.From(r).Sports.TodaySummary(r, household.Timezone)
 	if err != nil {
