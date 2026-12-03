@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 
 	"go.laravel.com/console"
@@ -31,11 +32,11 @@ func passwordPrompt(ctx context.Context, c *console.Console, question string) (s
 		return "", errPasswordPrompt
 	}
 	fd := int(input.Fd())
-	state, e := term.GetState(fd)
+	restore, e := hidePasswordInput(fd)
 	if e != nil {
 		return "", errPasswordPrompt
 	}
-	defer term.Restore(fd, state)
+	defer restore()
 	fmt.Fprint(c.Stderr(), question+" ")
 	defer fmt.Fprintln(c.Stderr())
 	type result struct {
@@ -44,7 +45,7 @@ func passwordPrompt(ctx context.Context, c *console.Console, question string) (s
 	}
 	read := make(chan result, 1)
 	go func() {
-		value, e := term.ReadPassword(fd)
+		value, e := readPasswordLine(input)
 		read <- result{value, e}
 	}()
 	select {
@@ -55,5 +56,27 @@ func passwordPrompt(ctx context.Context, c *console.Console, question string) (s
 			return "", errPasswordPrompt
 		}
 		return string(answer.value), nil
+	}
+}
+
+// The goroutine only reads. Terminal changes happen synchronously before the
+// prompt, and cancellation restores them without a late reader changing them.
+func readPasswordLine(input *os.File) ([]byte, error) {
+	var value []byte
+	var next [1]byte
+	for {
+		n, err := input.Read(next[:])
+		if n > 0 {
+			if next[0] == '\n' || next[0] == '\r' {
+				return value, nil
+			}
+			value = append(value, next[0])
+		}
+		if err != nil {
+			return nil, err
+		}
+		if n == 0 {
+			return nil, io.EOF
+		}
 	}
 }

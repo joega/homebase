@@ -21,7 +21,7 @@ import (
 	"go.laravel.com/model"
 )
 
-func TestLocalPasswordResetPostgresRealSessionsAndConcurrentProfileLink(t *testing.T) {
+func TestLocalPasswordResetSQLiteRealSessionsAndConcurrentProfileLink(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 40*time.Second)
 	defer cancel()
 	one, two, owner, member, person, _ := userLinkApplications(t, ctx)
@@ -98,10 +98,11 @@ func TestLocalPasswordResetRealTerminalPreservesHiddenWhitespace(t *testing.T) {
 	checked(t, "encode private terminal test controls", e)
 	configPath := filepath.Join(t.TempDir(), "terminal.json")
 	checked(t, "write private terminal test controls", os.WriteFile(configPath, encoded, 0o600))
-	const script = `import errno,json,os,pty,select,signal,sys,time
-cfg=json.load(open(sys.argv[1])); pid,fd=pty.fork(); data=b''
+	const script = `import errno,json,os,pty,select,signal,sys,termios,time
+cfg=json.load(open(sys.argv[1])); cancelling=sys.argv[2]=='cancel'; pid,fd=pty.fork(); data=b''
 if pid==0:
  env={**os.environ,**cfg['Env'],'TERM':'xterm-256color','NO_COLOR':'1'}
+ os.chdir(os.path.dirname(cfg['Binary'])) # Never load the checkout's private .env.
  os.execve(cfg['Binary'],[cfg['Binary'],'homebase:user-password'],env)
 def wait_for(text):
  global data
@@ -114,33 +115,44 @@ def wait_for(text):
    data+=chunk
 try:
  wait_for('Account email');os.write(fd,(cfg['Email']+'\r').encode())
- wait_for('New password');os.write(fd,(cfg['Password']+'\r').encode())
- wait_for('Confirm new password');os.write(fd,(cfg['Password']+'\r').encode())
- wait_for('Password updated.')
+ wait_for('New password')
+ if termios.tcgetattr(fd)[3]&termios.ECHO:raise RuntimeError('new-password prompt preceded echo suppression')
+ if cancelling:
+  os.kill(pid,signal.SIGINT)
+ else:
+  os.write(fd,(cfg['Password']+'\r').encode())
+  wait_for('Confirm new password')
+  if termios.tcgetattr(fd)[3]&termios.ECHO:raise RuntimeError('confirmation prompt preceded echo suppression')
+  os.write(fd,(cfg['Password']+'\r').encode())
+  wait_for('Password updated.')
  end=time.monotonic()+8
  while True:
   ended,status=os.waitpid(pid,os.WNOHANG)
   if ended:
-   if os.waitstatus_to_exitcode(status)!=0: raise RuntimeError('terminal command failed')
+   if os.waitstatus_to_exitcode(status)!=(130 if cancelling else 0): raise RuntimeError('terminal command failed')
    pid=0;break
   if time.monotonic()>end: raise RuntimeError('terminal exit deadline')
   if select.select([fd],[],[],0.1)[0]:
    try:data+=os.read(fd,65536)
    except OSError as e:
     if e.errno!=errno.EIO:raise
+ if not termios.tcgetattr(fd)[3]&termios.ECHO:raise RuntimeError('terminal echo was not restored')
  if b'FICTIONAL_PRIVATE_TERMINAL_PASSWORD' in data:raise RuntimeError('secret echoed')
  print('Hidden terminal password recovery passed.')
-except BaseException:
- raise SystemExit('Private terminal recovery verification failed; transcript withheld.')
+except BaseException as error:
+ reason=str(error) if isinstance(error,RuntimeError) else type(error).__name__
+ raise SystemExit('Private terminal recovery verification failed: '+reason+'; transcript withheld.')
 finally:
  if pid:
   try:os.kill(pid,signal.SIGKILL);os.waitpid(pid,0)
   except ProcessLookupError:pass
  os.close(fd)
 `
-	command := exec.CommandContext(ctx, "python3", "-c", script, configPath)
-	if e = command.Run(); e != nil {
-		t.Fatal("real hidden terminal recovery failed; private transcript withheld")
+	for _, mode := range []string{"save", "cancel"} {
+		command := exec.CommandContext(ctx, "python3", "-c", script, configPath, mode)
+		if output, err := command.CombinedOutput(); err != nil {
+			t.Fatalf("real hidden terminal recovery %s failed: %s", mode, strings.TrimSpace(string(output)))
+		}
 	}
 	stored, e := model.Find[models.User](app.Context(ctx), user.ID)
 	checked(t, "read terminal recovery result", e)
