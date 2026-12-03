@@ -25,7 +25,7 @@ import (
 	"app/models"
 )
 
-func TestHouseholdPostgresMigrationPreservesExistingAccounts(t *testing.T) {
+func TestHouseholdSQLiteMigrationPreservesExistingAccounts(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	vars := householdEnvironment(t, scratchDatabase(t, ctx))
@@ -73,7 +73,7 @@ func TestHouseholdPostgresMigrationPreservesExistingAccounts(t *testing.T) {
 	householdCount(t, upgraded.Context(ctx), "people", 0)
 }
 
-func TestHouseholdSetupPostgresCompetitionIsAtomic(t *testing.T) {
+func TestHouseholdSetupSQLiteCompetitionIsAtomic(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	vars := householdEnvironment(t, scratchDatabase(t, ctx))
@@ -155,7 +155,7 @@ func TestHouseholdSetupPostgresCompetitionIsAtomic(t *testing.T) {
 	}
 }
 
-func TestHouseholdSetupPostgresRequiresAdministrator(t *testing.T) {
+func TestHouseholdSetupSQLiteRequiresAdministrator(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	app, _ := application(t, householdEnvironment(t, scratchDatabase(t, ctx)))
@@ -211,7 +211,7 @@ func TestHouseholdSetupPostgresRequiresAdministrator(t *testing.T) {
 	}
 }
 
-func TestHouseholdSetupPostgresRollsBackWhenAdministratorDisappears(t *testing.T) {
+func TestHouseholdSetupSQLiteRollsBackWhenAdministratorDisappears(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	app, _ := application(t, householdEnvironment(t, scratchDatabase(t, ctx)))

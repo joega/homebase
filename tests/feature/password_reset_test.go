@@ -135,12 +135,7 @@ func TestLocalPasswordResetStorageFailureRollsBackAndRedactsDriverDetails(t *tes
 	if e != nil {
 		t.Fatal(e)
 	}
-	switch db.From(c.Context()).Dialect() {
-	case db.SQLite:
-		_, e = db.Unprepared(c.Context(), `CREATE TRIGGER reset_failure BEFORE UPDATE OF password ON users BEGIN SELECT RAISE(ABORT,'FICTIONAL_PRIVATE_DATABASE_DETAIL'); END`)
-	case db.Postgres:
-		_, e = db.Unprepared(c.Context(), `CREATE FUNCTION reset_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'FICTIONAL_PRIVATE_DATABASE_DETAIL'; END $$; CREATE TRIGGER reset_failure BEFORE UPDATE OF password ON users FOR EACH ROW EXECUTE FUNCTION reset_failure()`)
-	}
+	_, e = db.Unprepared(c.Context(), `CREATE TRIGGER reset_failure BEFORE UPDATE OF password ON users BEGIN SELECT RAISE(ABORT,'FICTIONAL_PRIVATE_DATABASE_DETAIL'); END`)
 	if e != nil {
 		t.Fatal("create reset failure fixture")
 	}

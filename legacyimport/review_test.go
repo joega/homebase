@@ -160,7 +160,7 @@ func TestReviewApplyRejectsModifiedPlanBeforeAccessingTarget(t *testing.T) {
 }
 
 func TestReviewTargetErrorsExcludePrivateDriverDetails(t *testing.T) {
-	private := errors.New("SYNTHETIC_PRIVATE_TOKEN and postgres://private.invalid/hidden")
+	private := errors.New("SYNTHETIC_PRIVATE_TOKEN and sqlite:/SYNTHETIC_PRIVATE_PATH/hidden.sqlite")
 	raw := &db.QueryError{SQL: "INSERT INTO settings VALUES('SYNTHETIC_PRIVATE_KEY',?)", Err: private}
 	if e := targetError(context.Background(), raw); e != ErrTarget || strings.Contains(e.Error(), "PRIVATE") {
 		t.Fatal("private driver error escaped target boundary")
@@ -178,7 +178,7 @@ func TestReviewTargetErrorsExcludePrivateDriverDetails(t *testing.T) {
 	}
 }
 
-func TestReviewExhaustedSourceIDsFailBeforePostgresSequenceReset(t *testing.T) {
+func TestReviewExhaustedSourceIDsFailBeforeImport(t *testing.T) {
 	for _, test := range []struct {
 		table  string
 		change func(*legacysnapshot.Data)

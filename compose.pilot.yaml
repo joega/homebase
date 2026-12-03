@@ -7,27 +7,14 @@ x-pilot-labels: &pilot-labels
 x-app: &app
   image: ${PILOT_IMAGE:?Use scripts/pilot.py}
   env_file: ${PILOT_ENV_FILE:?Use scripts/pilot.py}
+  volumes:
+    - pilot-data:/app/storage
   labels: *pilot-labels
   init: true
   restart: "no"
   stop_grace_period: 30s
 
 services:
-  db:
-    image: postgres:18
-    labels: *pilot-labels
-    environment:
-      POSTGRES_USER: homebase
-      POSTGRES_DB: homebase
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Use scripts/pilot.py}
-    volumes:
-      - pilot-data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U homebase -d homebase"]
-      interval: 3s
-      timeout: 3s
-      retries: 30
-
   migrate:
     <<: *app
     build:
@@ -35,10 +22,6 @@ services:
       dockerfile: Dockerfile
       labels: *pilot-labels
     command: ["migrate", "--force"]
-    depends_on:
-      db:
-        condition: service_healthy
-
   web:
     <<: *app
     ports:

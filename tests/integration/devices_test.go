@@ -25,7 +25,7 @@ import (
 	"app/models"
 )
 
-func TestDevicePostgresApprovalAndRevocationRejectCompetingAuthority(t *testing.T) {
+func TestDeviceSQLiteApprovalAndRevocationRejectCompetingAuthority(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	first, second, firstActor, secondActor := deviceApplications(t, ctx)
@@ -70,7 +70,7 @@ func TestDevicePostgresApprovalAndRevocationRejectCompetingAuthority(t *testing.
 	}
 }
 
-func TestDevicePostgresPreferencesRejectCompetingEditsWithoutChangingAuthority(t *testing.T) {
+func TestDeviceSQLitePreferencesRejectCompetingEditsWithoutChangingAuthority(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	first, second, firstActor, secondActor := deviceApplications(t, ctx)
@@ -103,7 +103,7 @@ func TestDevicePostgresPreferencesRejectCompetingEditsWithoutChangingAuthority(t
 	checked(t, "save preferences using unchanged preference version after capability change", err)
 }
 
-func TestDevicePostgresRevocationSerializesWithPreferenceSave(t *testing.T) {
+func TestDeviceSQLiteRevocationSerializesWithPreferenceSave(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	first, second, firstActor, secondActor := deviceApplications(t, ctx)
@@ -175,7 +175,7 @@ func TestDevicePostgresRevocationSerializesWithPreferenceSave(t *testing.T) {
 	}
 }
 
-func TestDevicePostgresCredentialSurvivesRestartAndExpires(t *testing.T) {
+func TestDeviceSQLiteCredentialSurvivesRestartAndExpires(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	vars := householdEnvironment(t, scratchDatabase(t, ctx))
@@ -237,7 +237,7 @@ func TestDevicePostgresCredentialSurvivesRestartAndExpires(t *testing.T) {
 	}
 }
 
-func TestDevicePostgresMigrationPreservesM1bHouseholdIdentity(t *testing.T) {
+func TestDeviceSQLiteMigrationPreservesM1bHouseholdIdentity(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	vars := householdEnvironment(t, scratchDatabase(t, ctx))

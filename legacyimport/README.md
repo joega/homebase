@@ -131,8 +131,8 @@ archival time.
 `Prepare(ctx,path,options)` finalizes the guarded source read and pure Build
 before target access. `CheckTarget` is a passive preflight; `Apply` repeats the
 precondition under a singleton lock and writes all records, photos, raw settings/
-preferences, mappings and receipt in one transaction. It resets PostgreSQL
-identity sequences after explicit IDs. An identical receipt returns a no-op,
+preferences, mappings and receipt in one SQLite transaction. SQLite advances
+autoincrement identities for explicit imported IDs. An identical receipt returns a no-op,
 including after later household edits; a changed snapshot/options or damaged
 receipt requires explicit reconciliation. Nonempty household targets never merge
 automatically. Preprovisioned unlinked accounts remain unchanged.

@@ -100,7 +100,7 @@ func waitSportsResult(t *testing.T, ctx context.Context, done <-chan error) erro
 	}
 }
 
-func TestSportsPostgresSettingsCompareAndSwapAcrossIndependentPools(t *testing.T) {
+func TestSportsSQLiteSettingsCompareAndSwapAcrossIndependentPools(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	first, second, a, b := sportsApplications(t, ctx)
@@ -134,7 +134,7 @@ func TestSportsPostgresSettingsCompareAndSwapAcrossIndependentPools(t *testing.T
 	}
 }
 
-func TestSportsPostgresDemandAndWorkersCoalesceAcrossIndependentPools(t *testing.T) {
+func TestSportsSQLiteDemandAndWorkersCoalesceAcrossIndependentPools(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	first, second, a, b := sportsApplications(t, ctx)
@@ -180,7 +180,7 @@ func TestSportsPostgresDemandAndWorkersCoalesceAcrossIndependentPools(t *testing
 	}
 }
 
-func TestSportsPostgresExpiredOwnerCannotPublishOrClearNewLease(t *testing.T) {
+func TestSportsSQLiteExpiredOwnerCannotPublishOrClearNewLease(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	first, second, a, b := sportsApplications(t, ctx)
@@ -215,7 +215,7 @@ func TestSportsPostgresExpiredOwnerCannotPublishOrClearNewLease(t *testing.T) {
 	}
 }
 
-func TestSportsPostgresCancellationAndTimezoneRaceDoNotPublish(t *testing.T) {
+func TestSportsSQLiteCancellationAndTimezoneRaceDoNotPublish(t *testing.T) {
 	for _, changeZone := range []bool{false, true} {
 		name := "cancel"
 		if changeZone {
@@ -261,7 +261,7 @@ func TestSportsPostgresCancellationAndTimezoneRaceDoNotPublish(t *testing.T) {
 	}
 }
 
-func TestSportsPostgresForwardMigrationPreservesM2IdentityAndWeather(t *testing.T) {
+func TestSportsSQLiteForwardMigrationPreservesM2IdentityAndWeather(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	vars := householdEnvironment(t, scratchDatabase(t, ctx))

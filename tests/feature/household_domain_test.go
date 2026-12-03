@@ -173,10 +173,8 @@ func TestHouseholdSchemaEnforcesSingletonAndRoleConstraints(t *testing.T) {
 }
 
 func TestHouseholdIdentityMigrationPreservesM0AccountsAsMembersSQLite(t *testing.T) {
-	// An old-schema upgrade needs its own database. PostgreSQL RefreshDatabase
-	// shares a package template already migrated to the newest schema; that
-	// template cannot stand in for M0. The real PostgreSQL upgrade is exercised
-	// against a fresh scratch database in tests/integration/household_test.go.
+	// Keep the M0 migration baseline isolated from the current-schema fixture.
+	// File-backed upgrade coverage also runs in tests/integration/household_test.go.
 	client := tests.New(t,
 		laraveltest.Env(map[string]string{"DATABASE_URL": "sqlite::memory:"}),
 		laraveltest.OptionFunc(func(t testing.TB, options *laravel.Options) {

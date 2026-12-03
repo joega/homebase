@@ -1,7 +1,7 @@
 # Homebase
 
 A new version of Home HQ for the whole household, built with Laravel Go,
-server-rendered templates, htmx and PostgreSQL. It will run on a home server,
+server-rendered templates, htmx and SQLite. It will run on a home server,
 reachable over the LAN and private VPN, with layouts for shared displays,
 computers and phones.
 
@@ -20,27 +20,46 @@ The diagnostic `/foundation` page remains available only in `local` and
 
 ## Development setup
 
-Requires Go 1.27+, Python 3 for operator-tool checks, and Docker Compose for local
-PostgreSQL. `make check` includes the synthetic `make test-ops` suite. Laravel Go is pinned
-to `go.laravel.com v0.1.0`. No Node build is required for this foundation.
+Requires Go 1.27+ and Python 3 for operator-tool checks. SQLite is embedded; no
+database server is required. Docker Compose is optional for the container stack.
+`make check` includes the synthetic `make test-ops` suite. Laravel Go is pinned
+to `go.laravel.com v0.1.0`. No Node build is required.
 
 ```sh
 cp .env.example .env
 go mod download
 go run . key:generate
-docker compose up -d db
+mkdir -p -m 700 storage
+chmod 700 storage
 go run . migrate
 go run . homebase:user --admin
 go run .
 ```
 
-Skip copying `.env` if it already exists. Keep its generated key private. The
-account command prompts for name, email and a password of at least 12 characters
+Copy `.env.example` and generate a key only for a new environment; preserve an
+existing `.env` and its `APP_KEY`. The host default is
+`DATABASE_URL=sqlite:storage/homebase.sqlite`. The writable storage directory
+holds the database and its WAL/shared-memory companions; keep it private.
+
+If you previously used Homebase with PostgreSQL, preserve its old database and
+former `postgres-data` volume. Update only the reviewed application configuration
+to the new SQLite location; do not delete the old volume, run destructive volume
+cleanup, or point SQLite at a legacy Home HQ file. Existing PostgreSQL accounts
+and household records do not appear automatically in the new SQLite file. A
+previous PostgreSQL test account must be created anew in the reviewed SQLite
+target or moved by a separately planned conversion; changing its password does
+not copy it. No existing PostgreSQL data has been converted. The legacy Home HQ
+importer is a different workflow.
+
+Keep the generated key private. The account command prompts for name, email and
+a password of at least 12 characters
 and at most 72 UTF-8 bytes; it never takes passwords as command-line arguments.
 There is no public registration endpoint. `--admin` explicitly grants the new
 account administrator authority; omitting it creates a member. Existing M0
 accounts remain members. Household profiles are separate from account roles.
-Shared displays use a separate administrator-approved browser identity.
+Shared displays use a separate administrator-approved browser identity. Hidden
+interactive account maintenance currently uses Linux terminal support; run those
+commands in an actual terminal, with an interactive TTY for containers.
 
 Open <http://localhost:8000>, sign in as the administrator and complete household
 setup. The browser suggests its time zone, which you can change before saving.
@@ -109,10 +128,10 @@ an immediate dispatch, run `go run . homebase:heartbeat`. Dispatch alone does
 not claim that the worker executed the job. The heartbeat expires after ten
 minutes.
 
-The development database listens only on `127.0.0.1:54329`, with the example
-local credentials in `.env.example`. These are development defaults. Do not
-reuse them for an exposed deployment. The Compose web port is also loopback-only;
-LAN/VPN addressing and HTTPS configuration belong to the deployment milestone.
+The development database is a local SQLite file. Web, worker and scheduler use
+the same file on this host; keep its directory and `APP_KEY` protected. The
+Compose web port is loopback-only; LAN/VPN addressing and HTTPS configuration
+belong to the deployment milestone.
 
 ## Weather
 
@@ -215,24 +234,16 @@ Default feature tests use isolated in-memory SQLite, memory sessions/cache and
 fake or synchronous side effects. They override `DATABASE_URL`, so the normal
 household database is not used by the default test run.
 
-To verify the deployment database driver, use a dedicated test connection. The
-role needs permission to create Laravel's numbered test databases:
+The integration checks use private temporary file-backed SQLite databases and
+real HTTP, sessions, migrations, scheduler and worker application instances:
 
 ```sh
-TEST_DATABASE_URL='postgres://homebase:homebase@127.0.0.1:54329/homebase_test?sslmode=disable' make test-postgres
+make test-integration
 ```
 
-The host-run integration check also creates a temporary scratch database and
-uses real HTTP, sessions, migrations, scheduler and worker application instances:
-
-```sh
-TEST_DATABASE_URL='postgres://homebase:homebase@127.0.0.1:54329/homebase_test?sslmode=disable' make test-integration
-```
-
-It requires socket access and a database URL whose name ends in `_test`. It
-creates a randomly named `homebase_m0_*` database and drops that scratch database
-on cleanup. No household database is used. This check is opt-in because sandboxed
-sessions may deny both PostgreSQL connections and local HTTP listeners.
+Independent application connections share only each test's disposable database.
+No household database or existing environment is read. Local HTTP listener access
+may still require an authorized host terminal in a restricted session.
 
 Read the exact framework documentation installed for this app:
 
@@ -246,13 +257,22 @@ After preparing `.env`, build and start the stack:
 
 ```sh
 docker compose up --build -d
-docker compose run --rm web homebase:user --admin
+docker compose run --rm --no-deps web homebase:user --admin
 docker compose logs web worker scheduler
 ```
 
+When replacing the former PostgreSQL stack, use
+`docker compose up --build -d --remove-orphans` to retire its database container.
+This keeps the old database volume. The new SQLite file starts empty; provision
+its administrator with the command above.
+
 The migration service must complete before web, worker and scheduler start.
-PostgreSQL data is kept in the named `postgres-data` volume. A volume is not a
-backup; backup and restore verification is required before household cutover.
+The named `homebase-data` volume is shared at `/app/storage` by migration, web,
+worker and scheduler, containing `homebase.sqlite` and its SQLite companions.
+The image prepares that directory for its non-root user. A volume is not a
+backup; use a consistent SQLite backup and verify restore before household
+cutover. Preserve any former `postgres-data` volume; this stack does not convert
+or delete its records.
 The Go binary embeds templates and time-zone data; static assets accompany it.
 Docker image tags and the full container lifecycle require runtime verification
 as recorded in the active plan.
@@ -312,10 +332,9 @@ legacy backup command. Keep snapshots, photos, settings, reports and complete
 environment/key backups private. Imported profiles never become accounts or
 device grants; active provider settings need explicit identity review.
 
-The [recovery runbook](docs/recovery.md) includes a verified PostgreSQL
-dump/restore rehearsal and protected artifact manifest helper. The
-[isolated local pilot](docs/pilot.md) has its own credentials, storage, image
-and loopback port. Its configuration/guard tests pass; actual container smoke
+The [recovery runbook](docs/recovery.md) describes consistent SQLite backup/restore
+and the protected artifact manifest helper. The [isolated local pilot](docs/pilot.md)
+has its own application key, SQLite storage, image and loopback port. Its configuration/guard tests pass; actual container smoke
 is blocked by this app's Docker socket access. Real source/server/device work
 and the final [cutover](docs/cutover.md) remain operational acceptance.
 

@@ -46,7 +46,7 @@ func userLinkUnchangedAccount(t *testing.T, before, after models.User) {
 	}
 }
 
-func TestUserLinkPostgresIndependentPoolsOnlyOneAccountCanOwnAPerson(t *testing.T) {
+func TestUserLinkSQLiteIndependentPoolsOnlyOneAccountCanOwnAPerson(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	one, two, owner, member, person, _ := userLinkApplications(t, ctx)
@@ -79,7 +79,7 @@ func TestUserLinkPostgresIndependentPoolsOnlyOneAccountCanOwnAPerson(t *testing.
 	householdCount(t, two.Context(ctx), "entry_activities", 0)
 }
 
-func TestUserLinkPostgresConflictingExpectedIntentHasOneWinner(t *testing.T) {
+func TestUserLinkSQLiteConflictingExpectedIntentHasOneWinner(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	one, two, _, member, first, second := userLinkApplications(t, ctx)
@@ -115,7 +115,7 @@ func TestUserLinkPostgresConflictingExpectedIntentHasOneWinner(t *testing.T) {
 	}
 }
 
-func TestUserLinkPostgresArchiveRaceNeverLinksAnAlreadyArchivedPerson(t *testing.T) {
+func TestUserLinkSQLiteArchiveRaceNeverLinksAnAlreadyArchivedPerson(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	one, two, owner, member, person, _ := userLinkApplications(t, ctx)

@@ -18,6 +18,13 @@ automatically restore stale data. The final actual switch needs a concrete
 write-freeze window and reviewed recovery evidence; request that critical
 decision only after the authorized preparation is complete.
 
+## Database scope update — 2026-12-03
+
+The user selected SQLite only. Earlier PostgreSQL dump/restore results below are
+historical preparation; the current recovery runbook and acceptance use consistent
+SQLite backups and fresh local-file restore. Existing PostgreSQL volumes and the
+old household database remain untouched. Actual migration/cutover is still deferred.
+
 ## Prepared software and procedure
 
 The [cutover runbook](../cutover.md) now gives concrete freeze/acquisition, private

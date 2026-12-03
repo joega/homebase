@@ -65,7 +65,7 @@ func calendarPair(t *testing.T, ctx context.Context, first, second func() error)
 	return out
 }
 
-func TestCalendarPostgresCreateReplayAcrossIndependentPools(t *testing.T) {
+func TestCalendarSQLiteCreateReplayAcrossIndependentPools(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	one, two, a, b := calendarApplications(t, ctx)
@@ -88,7 +88,7 @@ func TestCalendarPostgresCreateReplayAcrossIndependentPools(t *testing.T) {
 	}
 }
 
-func TestCalendarPostgresCompetingEditsAndRemovalHaveOneWinner(t *testing.T) {
+func TestCalendarSQLiteCompetingEditsAndRemovalHaveOneWinner(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	one, _, a, b := calendarApplications(t, ctx)
@@ -117,7 +117,7 @@ func TestCalendarPostgresCompetingEditsAndRemovalHaveOneWinner(t *testing.T) {
 	householdCount(t, one.Context(ctx), "entry_activities", 3)
 }
 
-func TestCalendarPostgresTimezoneChangeSerializesAgainstEventWrite(t *testing.T) {
+func TestCalendarSQLiteTimezoneChangeSerializesAgainstEventWrite(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	_, two, a, b := calendarApplications(t, ctx)
@@ -158,7 +158,7 @@ func TestCalendarPostgresTimezoneChangeSerializesAgainstEventWrite(t *testing.T)
 	}
 }
 
-func TestCalendarPostgresForwardMigrationPreservesM3ProvidersAndAuthority(t *testing.T) {
+func TestCalendarSQLiteForwardMigrationPreservesM3ProvidersAndAuthority(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 40*time.Second)
 	defer cancel()
 	vars := householdEnvironment(t, scratchDatabase(t, ctx))

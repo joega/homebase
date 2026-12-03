@@ -1,7 +1,10 @@
 # Private legacy import workflow
 
 Homebase's importer moves supported Home HQ household records into an empty
-Homebase household. It does not deploy a server or switch any devices. Use this
+Homebase household in a separate SQLite file. The source and target schemas
+remain distinct: never point `DATABASE_URL` at the legacy file or migrate that
+original in place. This importer does not convert an existing Homebase PostgreSQL
+database, transfer its test accounts, deploy a server or switch any devices. Use this
 workflow first with synthetic data and a disposable target, then repeat it only
 with the reviewed private source, target and write-freeze decisions in
 [the M5 plan](plans/005-migration-pilot.md). No actual household source or server
@@ -24,7 +27,7 @@ Identify these explicitly before running commands:
 - A new private acquisition directory and a stable source namespace. Namespace
   syntax is `[a-z0-9][a-z0-9._-]{0,79}`. Keep that namespace for the same source;
   changing it is not a way to bypass reconciliation.
-- The reviewed target PostgreSQL database, original target environment/key
+- The reviewed target Homebase SQLite file, original target environment/key
   material, application release and intended household display name. Configure
   `DATABASE_URL`, `APP_KEY` and other settings through a protected environment;
   never place credentials in command arguments, public logs or reports.
@@ -112,7 +115,9 @@ person are refused. Source profiles never become authenticated accounts or
 approved devices; matching display names do not create links or permissions.
 Keep any later account/person association as an explicit reviewed identity step.
 
-Back up the target and its matching protected environment before actual import.
+Make a consistent backup of the target SQLite database and its matching
+protected environment before actual import. Use the [recovery workflow](recovery.md),
+not a plain live-file copy that can omit committed WAL data.
 Dry-run success does not reserve the target: Apply repeats the empty-target
 check under its import lock and refuses an intervening setup or unrelated import.
 
@@ -261,10 +266,11 @@ remain separate.
 Synthetic acceptance covers current, people-era and base-era schemas, unchanged
 sources, private BLOB/settings preservation, unknown/uncredited history, reused
 IDs, target-name collisions, no-op replay, changed-intent refusal, redacted late
-failure rollback, independent PostgreSQL import races and noncolliding next
-native IDs. CLI inspect/dry-run/apply/verify and reconciliation drift are tested.
-[Recovery](recovery.md) separately records real PostgreSQL client dump/restore
-checks using random synthetic databases.
+failure rollback and noncolliding next native IDs. File-backed SQLite integration
+checks exercise independent application connections, HTTP and recovery in private
+temporary directories. CLI inspect/dry-run/apply/verify and reconciliation drift
+have separate acceptance. See the active plan for current results and
+[recovery](recovery.md) for consistent SQLite backup/restore checks.
 
 An actual isolated Compose attempt could not access the local Docker socket,
 including under the available sandbox escalation. Configuration validation and

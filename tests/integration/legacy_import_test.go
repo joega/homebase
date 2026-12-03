@@ -36,7 +36,7 @@ func legacyImportApplications(t *testing.T, ctx context.Context) (*laravel.App, 
 	path := legacyfixture.New(t, legacysnapshot.VariantCurrent)
 	report, e := legacysnapshot.Inspect(ctx, path, "America/New_York")
 	checked(t, "inspect synthetic import source", e)
-	return one, two, owner, path, legacyimport.Options{Namespace: "synthetic-pg-source", SnapshotSHA256: report.SnapshotSHA256, SourceTimezone: report.SourceTimezone, HouseholdName: "Fictional imported PostgreSQL household"}
+	return one, two, owner, path, legacyimport.Options{Namespace: "synthetic-pg-source", SnapshotSHA256: report.SnapshotSHA256, SourceTimezone: report.SourceTimezone, HouseholdName: "Fictional imported SQLite household"}
 }
 func legacyImportCounts(t *testing.T, ctx context.Context, empty bool) {
 	t.Helper()
@@ -47,7 +47,7 @@ func legacyImportCounts(t *testing.T, ctx context.Context, empty bool) {
 	}
 }
 
-func TestLegacyImportPostgresIndependentPoolsReplayOneSnapshotAtomically(t *testing.T) {
+func TestLegacyImportSQLiteIndependentPoolsReplayOneSnapshotAtomically(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
 	defer cancel()
 	one, two, owner, path, opts := legacyImportApplications(t, ctx)
@@ -77,7 +77,7 @@ func TestLegacyImportPostgresIndependentPoolsReplayOneSnapshotAtomically(t *test
 	verified, e := legacyimport.Verify(two.Context(ctx), path, opts)
 	checked(t, "reconcile committed import through independent pool", e)
 	if !verified.Matches || len(verified.TargetSHA256) != 64 {
-		t.Fatal("pristine PostgreSQL import did not reconcile", verified.Differences)
+		t.Fatal("pristine SQLite import did not reconcile", verified.Differences)
 	}
 	user, e := model.Find[models.User](two.Context(ctx), owner.ID)
 	checked(t, "read preserved unlinked target administrator", e)
@@ -92,7 +92,7 @@ func TestLegacyImportPostgresIndependentPoolsReplayOneSnapshotAtomically(t *test
 	}
 }
 
-func TestLegacyImportPostgresDifferentNamespacesRaceEmptyTargetWithoutMerging(t *testing.T) {
+func TestLegacyImportSQLiteDifferentNamespacesRaceEmptyTargetWithoutMerging(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
 	defer cancel()
 	one, two, _, path, opts := legacyImportApplications(t, ctx)
@@ -118,13 +118,11 @@ func TestLegacyImportPostgresDifferentNamespacesRaceEmptyTargetWithoutMerging(t 
 	householdCount(t, two.Context(ctx), "chore_credits", 2)
 }
 
-func TestLegacyImportPostgresLateDatabaseFailureRollsBackEveryTableAndRedacts(t *testing.T) {
+func TestLegacyImportSQLiteLateDatabaseFailureRollsBackEveryTableAndRedacts(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
 	defer cancel()
 	one, two, _, path, opts := legacyImportApplications(t, ctx)
-	_, e := db.Exec(one.Context(ctx), `CREATE FUNCTION synthetic_import_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.id=611 AND EXISTS(SELECT 1 FROM households WHERE id=1) AND EXISTS(SELECT 1 FROM shopping_items WHERE id=610) THEN RAISE EXCEPTION 'FICTIONAL_PRIVATE_TARGET_TRIGGER'; END IF; RETURN NEW; END $$`)
-	checked(t, "create late synthetic trigger function", e)
-	_, e = db.Exec(one.Context(ctx), `CREATE TRIGGER synthetic_import_failure BEFORE INSERT ON shopping_items FOR EACH ROW EXECUTE FUNCTION synthetic_import_failure()`)
+	_, e := db.Exec(one.Context(ctx), `CREATE TRIGGER synthetic_import_failure BEFORE INSERT ON shopping_items WHEN NEW.id=611 AND EXISTS(SELECT 1 FROM households WHERE id=1) AND EXISTS(SELECT 1 FROM shopping_items WHERE id=610) BEGIN SELECT RAISE(ABORT,'FICTIONAL_PRIVATE_TARGET_TRIGGER'); END`)
 	checked(t, "install late synthetic trigger", e)
 	_, e = legacyimport.Apply(one.Context(ctx), path, opts)
 	if !errors.Is(e, legacyimport.ErrTarget) || strings.Contains(e.Error(), "FICTIONAL_PRIVATE") || strings.Contains(e.Error(), "shopping_items") {
@@ -133,10 +131,8 @@ func TestLegacyImportPostgresLateDatabaseFailureRollsBackEveryTableAndRedacts(t 
 	legacyImportCounts(t, two.Context(ctx), true)
 	householdCount(t, two.Context(ctx), "users", 1)
 	householdCount(t, two.Context(ctx), "legacy_import_locks", 1)
-	_, e = db.Exec(two.Context(ctx), `DROP TRIGGER synthetic_import_failure ON shopping_items`)
+	_, e = db.Exec(two.Context(ctx), `DROP TRIGGER synthetic_import_failure`)
 	checked(t, "remove explicitly reviewed synthetic failure trigger", e)
-	_, e = db.Exec(two.Context(ctx), `DROP FUNCTION synthetic_import_failure()`)
-	checked(t, "remove synthetic failure function", e)
 	_, e = legacyimport.Apply(two.Context(ctx), path, opts)
 	checked(t, "apply after explicit failure removal", e)
 	verified, e := legacyimport.Verify(one.Context(ctx), path, opts)
@@ -146,7 +142,7 @@ func TestLegacyImportPostgresLateDatabaseFailureRollsBackEveryTableAndRedacts(t 
 	}
 }
 
-func TestLegacyImportPostgresExplicitIDsAdvanceEveryNativeIdentitySequence(t *testing.T) {
+func TestLegacyImportSQLiteExplicitIDsAdvanceEveryNativeIdentity(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
 	defer cancel()
 	one, two, owner, path, opts := legacyImportApplications(t, ctx)

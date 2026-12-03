@@ -85,7 +85,7 @@ func householdTodayTexts(t *testing.T, body string) map[string]string {
 	return out
 }
 
-func TestHouseholdPostgresHTTPTodayKeepsOneTimezoneAcrossPassiveSummaries(t *testing.T) {
+func TestHouseholdSQLiteHTTPTodayKeepsOneTimezoneAcrossPassiveSummaries(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
 	defer cancel()
 	vars := householdEnvironment(t, scratchDatabase(t, ctx))

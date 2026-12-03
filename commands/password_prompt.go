@@ -34,7 +34,7 @@ func passwordPrompt(ctx context.Context, c *console.Console, question string) (s
 	fd := int(input.Fd())
 	restore, e := hidePasswordInput(fd)
 	if e != nil {
-		return "", errPasswordPrompt
+		return "", e
 	}
 	defer restore()
 	fmt.Fprint(c.Stderr(), question+" ")

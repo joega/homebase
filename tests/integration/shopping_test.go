@@ -61,7 +61,7 @@ func shoppingOneConflict(t *testing.T, outcomes []error) {
 	}
 }
 
-func TestShoppingPostgresConcurrentCreatePickupAndClearEdit(t *testing.T) {
+func TestShoppingSQLiteConcurrentCreatePickupAndClearEdit(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 40*time.Second)
 	defer cancel()
 	_, two, first, second := calendarApplications(t, ctx)
@@ -114,7 +114,7 @@ func TestShoppingPostgresConcurrentCreatePickupAndClearEdit(t *testing.T) {
 	householdCount(t, two.Context(ctx), "chore_credits", 0)
 }
 
-func TestShoppingPostgresCompetingEditRemoveAndHouseholdRevision(t *testing.T) {
+func TestShoppingSQLiteCompetingEditRemoveAndHouseholdRevision(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 40*time.Second)
 	defer cancel()
 	_, two, first, second := calendarApplications(t, ctx)
@@ -146,7 +146,7 @@ func TestShoppingPostgresCompetingEditRemoveAndHouseholdRevision(t *testing.T) {
 	}
 }
 
-func TestShoppingPostgresStoreIdentityArchiveAndAssignmentRaces(t *testing.T) {
+func TestShoppingSQLiteStoreIdentityArchiveAndAssignmentRaces(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 40*time.Second)
 	defer cancel()
 	_, two, first, second := calendarApplications(t, ctx)
@@ -199,7 +199,7 @@ func TestShoppingPostgresStoreIdentityArchiveAndAssignmentRaces(t *testing.T) {
 	shoppingOneConflict(t, outcomes)
 }
 
-func TestShoppingPostgresCapturedClearRacesDoNotSweepNewItems(t *testing.T) {
+func TestShoppingSQLiteCapturedClearRacesDoNotSweepNewItems(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 40*time.Second)
 	defer cancel()
 	_, two, first, second := calendarApplications(t, ctx)
@@ -232,7 +232,7 @@ func TestShoppingPostgresCapturedClearRacesDoNotSweepNewItems(t *testing.T) {
 	householdCount(t, two.Context(ctx), "shopping_items", 2)
 }
 
-func TestShoppingPostgresForwardMigrationPreservesCalendarChoresAndProviders(t *testing.T) {
+func TestShoppingSQLiteForwardMigrationPreservesCalendarChoresAndProviders(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
 	defer cancel()
 	vars := householdEnvironment(t, scratchDatabase(t, ctx))

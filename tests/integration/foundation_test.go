@@ -6,7 +6,6 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/base64"
-	"encoding/hex"
 	"html"
 	"io"
 	"log/slog"
@@ -14,15 +13,13 @@ import (
 	"net/http/cookiejar"
 	"net/http/httptest"
 	"net/url"
-	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/stdlib"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/console"
@@ -35,7 +32,7 @@ import (
 
 var tokenField = regexp.MustCompile(`name="_token"[^>]*value="([^"]+)"`)
 
-func TestFoundationPostgresHTTPAndBackgroundWork(t *testing.T) {
+func TestFoundationSQLiteHTTPAndBackgroundWork(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
 	defer cancel()
 
@@ -191,48 +188,11 @@ func TestFoundationPostgresHTTPAndBackgroundWork(t *testing.T) {
 		status(t, http.StatusFound)
 }
 
-// A caller must opt into a test URL. Only a new random scratch database is
-// migrated or dropped; the named base database is never opened or changed.
-func scratchDatabase(t *testing.T, ctx context.Context) string {
+// Each test owns a fresh file database. Independent application pools share only
+// this synthetic file; no environment-selected or household database is opened.
+func scratchDatabase(t *testing.T, _ context.Context) string {
 	t.Helper()
-	raw := os.Getenv("TEST_DATABASE_URL")
-	u, err := url.Parse(raw)
-	if err != nil || u == nil || (u.Scheme != "postgres" && u.Scheme != "postgresql") ||
-		u.Host == "" || u.Fragment != "" || !strings.HasSuffix(u.Path, "_test") ||
-		strings.Count(u.Path, "/") != 1 {
-		t.Fatal("TEST_DATABASE_URL must be a PostgreSQL URL naming a dedicated database ending _test")
-	}
-	for _, name := range []string{"dbname", "database", "service", "servicefile"} {
-		if u.Query().Has(name) {
-			t.Fatal("TEST_DATABASE_URL must not contain database or service overrides")
-		}
-	}
-	parsed, err := pgx.ParseConfig(raw)
-	checked(t, "parse dedicated test connection", err)
-	if parsed.Database != strings.TrimPrefix(u.Path, "/") {
-		t.Fatal("TEST_DATABASE_URL database identity is ambiguous")
-	}
-	adminConfig := parsed.Copy()
-	adminConfig.Database = "postgres"
-	admin := stdlib.OpenDB(*adminConfig)
-	name := "homebase_m0_" + hex.EncodeToString(randomBytes(t, 12))
-	quoted := pgx.Identifier{name}.Sanitize()
-	t.Cleanup(func() {
-		cleanup, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-		defer cancel()
-		_, dropErr := admin.ExecContext(cleanup, "DROP DATABASE IF EXISTS "+quoted+" WITH (FORCE)")
-		if dropErr != nil {
-			t.Errorf("drop isolated scratch database failed (%T)", dropErr)
-		}
-		if closeErr := admin.Close(); closeErr != nil {
-			t.Errorf("close PostgreSQL administration connection failed (%T)", closeErr)
-		}
-	})
-	checked(t, "connect to PostgreSQL administration database", admin.PingContext(ctx))
-	_, err = admin.ExecContext(ctx, "CREATE DATABASE "+quoted)
-	checked(t, "create isolated scratch database (test role needs CREATEDB)", err)
-	u.Path, u.RawPath = "/"+name, ""
-	return u.String()
+	return "sqlite:" + filepath.Join(t.TempDir(), "homebase-test.sqlite")
 }
 
 func application(t *testing.T, vars map[string]string) (*laravel.App, func()) {

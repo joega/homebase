@@ -21,7 +21,7 @@ import (
 	"go.laravel.com/db"
 )
 
-func TestSportsPostgresHTTPQueueWorkerAndSchedulerShareSnapshots(t *testing.T) {
+func TestSportsSQLiteHTTPQueueWorkerAndSchedulerShareSnapshots(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
 	defer cancel()
 	vars := householdEnvironment(t, scratchDatabase(t, ctx))
@@ -127,7 +127,7 @@ func TestSportsPostgresHTTPQueueWorkerAndSchedulerShareSnapshots(t *testing.T) {
 	}
 }
 
-func TestSportsPostgresPreviewNavigationUsesItsFixedClockAfterRealTimeMoves(t *testing.T) {
+func TestSportsSQLitePreviewNavigationUsesItsFixedClockAfterRealTimeMoves(t *testing.T) {
 	// Request-level regression complements the actual-network/worker check above.
 	// A fixture's December 2026 date remains navigable years after deployment.
 	c := tests.New(t)

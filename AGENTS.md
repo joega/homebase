@@ -8,7 +8,7 @@ starting a work unit. Keep both current when scope, decisions, or evidence chang
 
 - Run on a home server over LAN/private VPN. Public hosting is outside the agreed scope.
 - First release: Today, weather, sports, calendar, chores, shopping, people and device preferences. Notes, cookbook and media follow later.
-- Use Laravel Go, Go HTML templates, htmx and PostgreSQL. Keep the application a modular monolith. Do not introduce React/Inertia or separate frontend services.
+- Use Laravel Go, Go HTML templates, htmx and SQLite. Keep the application a modular monolith. Do not introduce React/Inertia or separate frontend services.
 - Pin the framework version. Before using an API, run `sh scripts/framework-docs.sh` and read the matching installed Markdown guide. Never infer APIs from PHP Laravel or another Go framework.
 - Thin resource handlers own HTTP exchanges. Domain rules belong in focused packages; application dependencies are wired explicitly in bootstrap. Avoid a universal page struct or speculative abstraction layers.
 - External provider requests belong to server-owned jobs/services with bounded concurrency, shared snapshots, explicit freshness, cancellation, backoff and expiry. Opening another browser must not create another provider polling loop.
@@ -29,7 +29,7 @@ starting a work unit. Keep both current when scope, decisions, or evidence chang
 ## Verification
 
 - `make check`: formatting, vet and application tests using isolated in-memory SQLite.
-- `make test-postgres TEST_DATABASE_URL='postgres://…/homebase_test?sslmode=disable'`: same behavior against dedicated PostgreSQL test databases. PostgreSQL is the deployment target; SQLite results do not replace PostgreSQL evidence.
+- `make test-integration`: behavior, concurrency, sessions, jobs and recovery against dedicated temporary file-backed SQLite databases. In-memory results do not replace file-backed deployment evidence.
 - `make build`: compile the deployable binary into ignored `bin/`.
 - `docker compose config --quiet`: validate service configuration; this does not validate images or prove a container build/run.
 - Test application behavior, permissions, persistence and failure cases. Use Laravel's feature helpers and subsystem fakes; do not mirror implementation details in tests.

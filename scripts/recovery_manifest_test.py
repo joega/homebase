@@ -21,11 +21,11 @@ class RecoveryManifestTest(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.dump = self.root / "fictional.dump"
+        self.dump = self.root / "fictional.sqlite"
         self.binary = self.root / "fictional-binary"
         self.environment = self.root / "fictional-protected-environment"
         self.output = self.root / "manifest.json"
-        self.dump.write_bytes(b"PGDMP fictional archive bytes")
+        self.dump.write_bytes(b"SQLite format 3 fictional backup bytes")
         self.binary.write_bytes(b"fictional application binary")
         self.environment.write_bytes(b"APP_KEY=fictional-only-do-not-print\n")
         self.dump.chmod(0o600)
@@ -76,7 +76,7 @@ class RecoveryManifestTest(unittest.TestCase):
         self.output.unlink()
         os.link(self.dump, self.output)
         self.assertNotEqual(self.run_script("--overwrite").returncode, 0)
-        self.assertEqual(self.dump.read_bytes(), b"PGDMP fictional archive bytes")
+        self.assertEqual(self.dump.read_bytes(), b"SQLite format 3 fictional backup bytes")
 
     def test_same_input_output_and_symlinks_are_refused(self):
         args = ["--dump", str(self.dump), "--binary", str(self.binary), "--output", str(self.dump)]

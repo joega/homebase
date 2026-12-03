@@ -1,4 +1,4 @@
-.PHONY: check test test-postgres test-integration test-ops build run db-up
+.PHONY: check test test-integration test-ops build run
 
 check:
 	@test -z "$$(gofmt -l .)"
@@ -9,13 +9,8 @@ check:
 test:
 	go test ./...
 
-test-postgres:
-	@test -n "$(TEST_DATABASE_URL)" || (echo 'Set TEST_DATABASE_URL to a dedicated PostgreSQL test database.' >&2; exit 1)
-	go test -count=1 ./...
-
 test-integration:
-	@test -n "$(TEST_DATABASE_URL)" || (echo 'Set TEST_DATABASE_URL to a dedicated PostgreSQL test database.' >&2; exit 1)
-	go test -tags integration -count=1 -timeout 90s ./tests/integration
+	go test -tags integration -count=1 -timeout 180s ./tests/integration
 
 test-ops:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p '*_test.py'
@@ -26,6 +21,3 @@ build:
 
 run:
 	go run .
-
-db-up:
-	docker compose up -d db

@@ -12,7 +12,9 @@ import (
 	"app/shopping"
 	"context"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/hex"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -21,115 +23,108 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
-	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/stdlib"
 	"go.laravel.com/auth"
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
+	_ "modernc.org/sqlite"
 )
 
-var recoveryScratchName = regexp.MustCompile(`^homebase_m0_[0-9a-f]{24}$`)
-
-// Credentials are supplied only through child environment variables. Neither a
-// PostgreSQL URL nor the password appears in process arguments or diagnostics.
-func recoveryPGEnvironment(t *testing.T, raw string) ([]string, string) {
+// Recovery tests own only fresh local files allocated by scratchDatabase.
+func recoveryPath(t *testing.T, raw string) string {
 	t.Helper()
-	cfg, e := pgx.ParseConfig(raw)
-	checked(t, "parse recovery scratch connection", e)
-	u, e := url.Parse(raw)
-	checked(t, "parse recovery scratch transport", e)
-	if !recoveryScratchName.MatchString(cfg.Database) {
-		t.Fatal("recovery requires an allocated random scratch database")
+	path := strings.TrimPrefix(raw, "sqlite:")
+	if !strings.HasPrefix(raw, "sqlite:") || !filepath.IsAbs(path) || filepath.Base(path) != "homebase-test.sqlite" {
+		t.Fatal("recovery requires an isolated scratch SQLite file")
 	}
-	env := []string{}
-	for _, v := range os.Environ() {
-		if !strings.HasPrefix(strings.SplitN(v, "=", 2)[0], "PG") {
-			env = append(env, v)
-		}
-	}
-	mode := u.Query().Get("sslmode")
-	if mode == "" {
-		mode = "prefer"
-	}
-	env = append(env, "PGHOST="+cfg.Host, "PGPORT="+u.Port(), "PGUSER="+cfg.User, "PGPASSWORD="+cfg.Password, "PGDATABASE="+cfg.Database, "PGSSLMODE="+mode, "PGCONNECT_TIMEOUT=5", "PGAPPNAME=homebase-recovery-test")
-	// libpq treats an empty PGPORT as its default, matching an omitted URL port.
-	for _, key := range []string{"sslcert", "sslkey", "sslrootcert"} {
-		if value := u.Query().Get(key); value != "" {
-			env = append(env, "PG"+strings.ToUpper(key)+"="+value)
-		}
-	}
-	return env, cfg.Database
+	return path
 }
-func recoveryCommand(ctx context.Context, tool string, env []string, args ...string) error {
+func recoveryCommand(ctx context.Context, tool string, args ...string) error {
 	c := exec.CommandContext(ctx, tool, args...)
-	c.Env = env
+	c.Env = append(os.Environ(), "PYTHONDONTWRITEBYTECODE=1")
 	c.Stdout = io.Discard
 	c.Stderr = io.Discard
 	return c.Run()
 }
 func recoveryTables(t *testing.T, ctx context.Context, raw string) map[string]string {
 	t.Helper()
-	cfg, e := pgx.ParseConfig(raw)
-	checked(t, "parse scratch inventory connection", e)
-	if !recoveryScratchName.MatchString(cfg.Database) {
-		t.Fatal("inventory requires a scratch database")
-	}
-	connection := stdlib.OpenDB(*cfg)
+	path := recoveryPath(t, raw)
+	uri := url.URL{Scheme: "file", Path: path, RawQuery: "mode=ro"}
+	connection, e := sql.Open("sqlite", uri.String())
+	checked(t, "open scratch SQLite recovery inventory", e)
 	defer connection.Close()
-	rows, e := connection.QueryContext(ctx, `SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename`)
-	checked(t, "list scratch recovery tables", e)
+	rows, e := connection.QueryContext(ctx, `SELECT name FROM sqlite_master WHERE type='table' ORDER BY name`)
+	checked(t, "list scratch SQLite recovery tables", e)
 	names := []string{}
 	for rows.Next() {
 		var name string
-		checked(t, "scan recovery table identity", rows.Scan(&name))
+		checked(t, "scan SQLite recovery table identity", rows.Scan(&name))
 		names = append(names, name)
 	}
-	checked(t, "finish recovery inventory", rows.Err())
+	checked(t, "finish SQLite recovery table inventory", rows.Err())
 	rows.Close()
 	out := map[string]string{}
 	for _, name := range names {
-		var value string
-		q := `SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text),'[]'::jsonb)::text FROM ` + pgx.Identifier{name}.Sanitize() + ` t`
-		checked(t, "inventory private scratch records", connection.QueryRowContext(ctx, q).Scan(&value))
-		out[name] = value
+		q := `SELECT * FROM "` + strings.ReplaceAll(name, `"`, `""`) + `"`
+		values, e := connection.QueryContext(ctx, q)
+		checked(t, "read private scratch SQLite table", e)
+		columns, e := values.Columns()
+		checked(t, "read scratch inventory column identities", e)
+		records := []string{}
+		for values.Next() {
+			record := make([]any, len(columns))
+			args := make([]any, len(columns))
+			for i := range record {
+				args[i] = &record[i]
+			}
+			checked(t, "scan private scratch SQLite record", values.Scan(args...))
+			b, e := json.Marshal(record)
+			checked(t, "normalize private scratch SQLite record", e)
+			records = append(records, string(b))
+		}
+		checked(t, "finish private scratch SQLite records", values.Err())
+		values.Close()
+		sort.Strings(records)
+		b, e := json.Marshal(records)
+		checked(t, "normalize scratch SQLite table", e)
+		out[name] = string(b)
 	}
 	return out
 }
 func recoveryHash(t *testing.T, path string) string {
 	t.Helper()
 	f, e := os.Open(path)
-	checked(t, "open protected recovery dump", e)
+	checked(t, "open protected SQLite backup", e)
 	defer f.Close()
 	h := sha256.New()
 	_, e = io.Copy(h, f)
-	checked(t, "checksum recovery dump", e)
+	checked(t, "checksum SQLite backup", e)
 	return hex.EncodeToString(h.Sum(nil))
 }
 
-func TestRecoveryPostgresCustomDumpRestoreAuthenticationAndNextIDs(t *testing.T) {
-	dumpTool, e := exec.LookPath("pg_dump")
+func TestRecoverySQLiteOnlineBackupRestoreAuthenticationAndNextIDs(t *testing.T) {
+	python, e := exec.LookPath("python3")
 	if e != nil {
-		t.Skip("PostgreSQL client pg_dump is unavailable; no restore evidence recorded")
+		t.Skip("Python SQLite backup tooling unavailable; no restore evidence recorded")
 	}
-	restoreTool, e := exec.LookPath("pg_restore")
-	if e != nil {
-		t.Skip("PostgreSQL client pg_restore is unavailable; no restore evidence recorded")
-	}
+	tool, e := filepath.Abs(filepath.Join("..", "..", "scripts", "sqlite-recovery.py"))
+	checked(t, "locate SQLite backup tool", e)
 	ctx, cancel := context.WithTimeout(t.Context(), 75*time.Second)
 	defer cancel()
 	sourceURL, targetURL := scratchDatabase(t, ctx), scratchDatabase(t, ctx)
-	sourceEnv, _ := recoveryPGEnvironment(t, sourceURL)
-	targetEnv, targetName := recoveryPGEnvironment(t, targetURL)
+	sourcePath, targetPath := recoveryPath(t, sourceURL), recoveryPath(t, targetURL)
+	checked(t, "protect fresh restore directory", os.Chmod(filepath.Dir(targetPath), 0700))
 	vars := householdEnvironment(t, sourceURL)
 	source, closeSource := application(t, vars)
 	call(t, ctx, source, "migrate", "--force")
+	_, e = db.Exec(source.Context(ctx), "PRAGMA journal_mode=WAL")
+	checked(t, "enable WAL for online SQLite recovery fixture", e)
 	password := householdPassword(t)
 	owner, e := accounts.CreateAdministrator(source.Context(ctx), "Recovery Alex", "recovery@example.invalid", password)
 	checked(t, "seed recovery account", e)
@@ -174,55 +169,47 @@ func TestRecoveryPostgresCustomDumpRestoreAuthenticationAndNextIDs(t *testing.T)
 	if expected["jobs"] != "[]" {
 		t.Fatal("recovery fixture unexpectedly queued provider work")
 	}
-	closeSource() // pg_dump sees only committed state, without app writers.
+	// Keep the application pool open: backup must include committed WAL, rather
+	// than relying on copying a closed/checkpointed main database file.
 	private := t.TempDir()
-	checked(t, "protect recovery scratch artifacts", os.Chmod(private, 0700))
-	dump := filepath.Join(private, "rehearsal.dump")
-	file, e := os.OpenFile(dump, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
-	checked(t, "create private recovery archive", e)
-	checked(t, "close private recovery archive", file.Close())
-	checked(t, "pg_dump custom-format scratch database", recoveryCommand(ctx, dumpTool, sourceEnv, "--format=custom", "--no-owner", "--no-privileges", "--no-password", "--file", dump))
-	info, e := os.Stat(dump)
-	checked(t, "inspect protected recovery archive", e)
+	checked(t, "protect SQLite recovery scratch artifacts", os.Chmod(private, 0700))
+	backup := filepath.Join(private, "rehearsal.sqlite")
+	checked(t, "online SQLite backup API", recoveryCommand(ctx, python, tool, "backup", "--source", sourcePath, "--output", backup))
+	info, e := os.Stat(backup)
+	checked(t, "inspect protected SQLite backup", e)
 	if info.Mode().Perm() != 0600 || info.Size() < 100 {
-		t.Fatal("recovery archive missing or unsafe")
+		t.Fatal("SQLite backup missing or unsafe")
 	}
-	checksum := recoveryHash(t, dump)
-	// A corrupt archive must produce a real failed process and leave the fresh
-	// target empty. Restore runs transactionally; success is never inferred from
-	// a partially populated schema or a suppressed diagnostic.
-	broken := filepath.Join(private, "broken.dump")
-	checked(t, "create intentionally invalid archive", os.WriteFile(broken, []byte("PGDMP invalid recovery test archive"), 0600))
-	if e = recoveryCommand(ctx, restoreTool, targetEnv, "--dbname", targetName, "--single-transaction", "--exit-on-error", "--no-owner", "--no-privileges", "--no-password", broken); e == nil {
-		t.Fatal("corrupt restore falsely reported success")
+	checksum := recoveryHash(t, backup)
+	closeSource()
+	broken := filepath.Join(private, "broken.sqlite")
+	checked(t, "create intentionally invalid SQLite backup", os.WriteFile(broken, []byte("invalid fictional SQLite backup"), 0600))
+	if e = recoveryCommand(ctx, python, tool, "restore", "--source", broken, "--sha256", recoveryHash(t, broken), "--output", targetPath); e == nil {
+		t.Fatal("corrupt SQLite restore falsely reported success")
 	}
 	if _, ok := e.(*exec.ExitError); !ok {
-		t.Fatal("corrupt restore did not reach the PostgreSQL restore tool")
+		t.Fatal("corrupt restore did not reach SQLite tool")
 	}
-	if len(recoveryTables(t, ctx, targetURL)) != 0 {
-		t.Fatal("failed restore left a partial target schema")
+	if _, e = os.Stat(targetPath); !os.IsNotExist(e) {
+		t.Fatal("failed restore left a partial target file")
 	}
-	checked(t, "pg_restore into untouched fresh scratch database", recoveryCommand(ctx, restoreTool, targetEnv, "--dbname", targetName, "--single-transaction", "--exit-on-error", "--no-owner", "--no-privileges", "--no-password", dump))
-	if recoveryHash(t, dump) != checksum {
-		t.Fatal("restore changed the protected dump")
+	checked(t, "restore SQLite backup into fresh local file", recoveryCommand(ctx, python, tool, "restore", "--source", backup, "--sha256", checksum, "--output", targetPath))
+	if recoveryHash(t, backup) != checksum {
+		t.Fatal("restore changed protected SQLite backup")
 	}
 	actual := recoveryTables(t, ctx, targetURL)
 	if !reflect.DeepEqual(expected, actual) {
-		t.Fatal("restored table inventory or exact records differ")
+		t.Fatal("restored SQLite table inventory or exact records differ")
 	}
-	// A valid archive aimed at an already populated target must fail on the
-	// server too, and the single transaction must leave existing data unchanged.
-	if e = recoveryCommand(ctx, restoreTool, targetEnv, "--dbname", targetName, "--single-transaction", "--exit-on-error", "--no-owner", "--no-privileges", "--no-password", dump); e == nil {
-		t.Fatal("restore over an existing schema falsely reported success")
+	targetBefore := recoveryHash(t, targetPath)
+	if e = recoveryCommand(ctx, python, tool, "restore", "--source", backup, "--sha256", checksum, "--output", targetPath); e == nil {
+		t.Fatal("restore over an existing SQLite file falsely succeeded")
 	}
-	if _, ok := e.(*exec.ExitError); !ok {
-		t.Fatal("existing-schema restore did not reach the PostgreSQL restore tool")
-	}
-	if !reflect.DeepEqual(expected, recoveryTables(t, ctx, targetURL)) {
-		t.Fatal("failed existing-schema restore changed protected records")
+	if recoveryHash(t, targetPath) != targetBefore || !reflect.DeepEqual(expected, recoveryTables(t, ctx, targetURL)) {
+		t.Fatal("refused SQLite restore changed protected target")
 	}
 	// No migrate is run on the restore target before verification. Restore must
-	// bring its own schema, migration history, data and sequence high-water marks.
+	// bring its own schema, migration history, data and SQLite sequence high-water marks.
 	vars["DATABASE_URL"] = targetURL
 	restored, _ := application(t, vars)
 	server := httptest.NewServer(restored)

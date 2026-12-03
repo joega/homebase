@@ -168,7 +168,7 @@ func applyPlan(ctx context.Context, p Plan) (Summary, error) {
 		if e = verifyCounts(ctx, p); e != nil {
 			return e
 		}
-		return resetSequences(ctx)
+		return nil
 	})
 	if e != nil {
 		return Summary{}, targetError(ctx, e)
@@ -224,19 +224,6 @@ func verifyCounts(ctx context.Context, p Plan) error {
 		}
 		if n != want {
 			return ErrTarget
-		}
-	}
-	return nil
-}
-func resetSequences(ctx context.Context) error {
-	if db.From(ctx).Dialect() != db.Postgres {
-		return nil
-	}
-	// Explicit source IDs do not advance PostgreSQL identity sequences. Only
-	// static application table names are interpolated; all data stays bound.
-	for _, table := range []string{"people", "calendar_events", "chores", "chore_completions", "chore_credits", "shopping_stores", "shopping_items", "entry_activities", "legacy_imports", "legacy_import_records", "legacy_import_settings", "legacy_import_preferences"} {
-		if _, e := db.Exec(ctx, "SELECT setval(pg_get_serial_sequence(?, 'id'), COALESCE((SELECT MAX(id) FROM "+table+"), 1), EXISTS(SELECT 1 FROM "+table+"))", table); e != nil {
-			return e
 		}
 	}
 	return nil

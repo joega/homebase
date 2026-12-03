@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"net/url"
-	"os"
 	"reflect"
 	"testing"
 
@@ -90,9 +89,6 @@ func TestActualLoginRehashCannotUndoConcurrentLocalRecovery(t *testing.T) {
 	options := bootstrap.Options()
 	options.Users = []laravel.UserProvider{laravel.Users[models.User](provider)}
 	database := "sqlite::memory:"
-	if configured := os.Getenv("TEST_DATABASE_URL"); configured != "" {
-		database = configured
-	}
 	c := laraveltest.New(t, options, laraveltest.RefreshDatabase, laraveltest.Env(map[string]string{
 		"APP_ENV": "testing", "APP_DEBUG": "false", "APP_URL": "http://example.com", "DATABASE_URL": database,
 		"BCRYPT_ROUNDS": "4", "CACHE_STORE": "memory", "SESSION_DRIVER": "memory", "QUEUE_CONNECTION": "sync",
@@ -133,12 +129,7 @@ func TestPasswordRehashStorageFailureIsRedactedAndDoesNotMutateSnapshot(t *testi
 		t.Fatal(err)
 	}
 	before := u
-	switch db.From(c.Context()).Dialect() {
-	case db.SQLite:
-		_, err = db.Unprepared(c.Context(), `CREATE TRIGGER rehash_failure BEFORE UPDATE OF password ON users BEGIN SELECT RAISE(ABORT,'FICTIONAL_PRIVATE_REHASH_DETAIL'); END`)
-	case db.Postgres:
-		_, err = db.Unprepared(c.Context(), `CREATE FUNCTION rehash_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'FICTIONAL_PRIVATE_REHASH_DETAIL'; END $$; CREATE TRIGGER rehash_failure BEFORE UPDATE OF password ON users FOR EACH ROW EXECUTE FUNCTION rehash_failure()`)
-	}
+	_, err = db.Unprepared(c.Context(), `CREATE TRIGGER rehash_failure BEFORE UPDATE OF password ON users BEGIN SELECT RAISE(ABORT,'FICTIONAL_PRIVATE_REHASH_DETAIL'); END`)
 	if err != nil {
 		t.Fatal("create rehash failure fixture")
 	}

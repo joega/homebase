@@ -239,21 +239,11 @@ func TestUserLinkStorageFailureIsAtomicAndRedacted(t *testing.T) {
 		t.Fatal(e)
 	}
 	before := userLinkFind(t, c.Context(), m.ID)
-	if db.From(c.Context()).Dialect() == db.Postgres {
-		_, e = db.Exec(c.Context(), `CREATE FUNCTION synthetic_user_link_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'FICTIONAL_PRIVATE_ACCOUNT_TRIGGER'; END $$`)
-		if e != nil {
-			t.Fatal("create synthetic mapping failure function")
-		}
-		_, e = db.Exec(c.Context(), `CREATE TRIGGER synthetic_user_link_failure BEFORE UPDATE OF person_id ON users FOR EACH ROW EXECUTE FUNCTION synthetic_user_link_failure()`)
-		if e != nil {
-			t.Fatal("create synthetic mapping failure trigger")
-		}
-	} else {
-		_, e = db.Exec(c.Context(), `CREATE TRIGGER synthetic_user_link_failure BEFORE UPDATE OF person_id ON users BEGIN SELECT RAISE(ABORT,'FICTIONAL_PRIVATE_ACCOUNT_TRIGGER'); END`)
-		if e != nil {
-			t.Fatal("create synthetic mapping failure trigger")
-		}
+	_, e = db.Exec(c.Context(), `CREATE TRIGGER synthetic_user_link_failure BEFORE UPDATE OF person_id ON users BEGIN SELECT RAISE(ABORT,'FICTIONAL_PRIVATE_ACCOUNT_TRIGGER'); END`)
+	if e != nil {
+		t.Fatal("create synthetic mapping failure trigger")
 	}
+
 	e = accounts.LinkPersonLocally(c.Context(), m.ID, person.ID, 0)
 	if e != accounts.ErrLinkFailed || strings.Contains(e.Error(), "FICTIONAL_PRIVATE") || strings.Contains(e.Error(), "users") {
 		t.Fatal("mapping driver failure escaped its redacted boundary")

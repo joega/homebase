@@ -1,7 +1,6 @@
 package tests
 
 import (
-	"os"
 	"testing"
 
 	"go.laravel.com/laraveltest"
@@ -11,9 +10,6 @@ import (
 
 func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 	database := "sqlite::memory:"
-	if configured := os.Getenv("TEST_DATABASE_URL"); configured != "" {
-		database = configured
-	}
 	with = append([]laraveltest.Option{
 		laraveltest.Env(map[string]string{
 			"APP_ENV": "testing", "APP_DEBUG": "false",

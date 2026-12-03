@@ -5,7 +5,6 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
-	"go.laravel.com/db/postgres"
 	"go.laravel.com/db/sqlite"
 	"go.laravel.com/web"
 
@@ -24,6 +23,9 @@ import (
 
 func Options() laravel.Options {
 	return laravel.Options{
+		Configure: func(cfg *config.Config, env *config.Env) {
+			cfg.Database.URL = env.String("DATABASE_URL", "sqlite:storage/homebase.sqlite")
+		},
 		Routes: laravel.Routes{Web: routes.Web, Health: "/up"},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 			m.Web.Append(auth.Session[models.User]{})
@@ -34,7 +36,7 @@ func Options() laravel.Options {
 		Services:   laravel.BuildServices(services.New),
 		Views:      resources.Views,
 		Users:      []laravel.UserProvider{laravel.Users[models.User](accounts.AuthUsers{})},
-		Drivers:    []db.Driver{postgres.Driver, sqlite.Driver},
+		Drivers:    []db.Driver{sqlite.Driver},
 		Migrations: migrations.All,
 		Commands:   append(commands.All, &commands.CreateUser{}, &commands.ResetUserPassword{}, &commands.LegacyInspect{}, &commands.LegacyImport{}, &commands.LegacyVerify{}, &commands.CreateUserLink{}),
 		Schedule:   commands.Schedule,

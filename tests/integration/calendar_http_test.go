@@ -65,7 +65,7 @@ func calendarHTTPConcurrentPost(ctx context.Context, b *http.Client, origin, pat
 	// independent database pool below, without logging potentially sensitive data.
 	return response{code: result.StatusCode, header: result.Header}, nil
 }
-func TestCalendarPostgresHTTPIndependentSessionsPersistAndRejectConcurrentStaleForms(t *testing.T) {
+func TestCalendarSQLiteHTTPIndependentSessionsPersistAndRejectConcurrentStaleForms(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
 	defer cancel()
 	vars := householdEnvironment(t, scratchDatabase(t, ctx))

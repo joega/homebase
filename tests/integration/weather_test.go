@@ -138,7 +138,7 @@ func waitWeatherResult(t *testing.T, ctx context.Context, done <-chan error) err
 	}
 }
 
-func TestWeatherPostgresLocationCompareAndSwapIsAtomic(t *testing.T) {
+func TestWeatherSQLiteLocationCompareAndSwapIsAtomic(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	first, second, firstActor, secondActor := weatherApplications(t, ctx)
@@ -180,7 +180,7 @@ func TestWeatherPostgresLocationCompareAndSwapIsAtomic(t *testing.T) {
 	}
 }
 
-func TestWeatherPostgresIndependentWorkersCoalesceSharedRefresh(t *testing.T) {
+func TestWeatherSQLiteIndependentWorkersCoalesceSharedRefresh(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	first, second, firstActor, secondActor := weatherApplications(t, ctx)
@@ -215,7 +215,7 @@ func TestWeatherPostgresIndependentWorkersCoalesceSharedRefresh(t *testing.T) {
 	}
 }
 
-func TestWeatherPostgresOldLocationCannotPublishAfterNewSelection(t *testing.T) {
+func TestWeatherSQLiteOldLocationCannotPublishAfterNewSelection(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	first, second, firstActor, secondActor := weatherApplications(t, ctx)
@@ -248,7 +248,7 @@ func TestWeatherPostgresOldLocationCannotPublishAfterNewSelection(t *testing.T) 
 	}
 }
 
-func TestWeatherPostgresCancellationReleasesLeaseWithoutPublishing(t *testing.T) {
+func TestWeatherSQLiteCancellationReleasesLeaseWithoutPublishing(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	first, second, firstActor, _ := weatherApplications(t, ctx)
@@ -274,7 +274,7 @@ func TestWeatherPostgresCancellationReleasesLeaseWithoutPublishing(t *testing.T)
 	}
 }
 
-func TestWeatherPostgresMigrationPreservesM1cAccountsPeopleAndDevices(t *testing.T) {
+func TestWeatherSQLiteMigrationPreservesM1cAccountsPeopleAndDevices(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	vars := householdEnvironment(t, scratchDatabase(t, ctx))

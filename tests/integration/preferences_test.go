@@ -24,7 +24,7 @@ import (
 	"app/people"
 )
 
-func TestHouseholdPreferencesPostgresRejectCompetingEdits(t *testing.T) {
+func TestHouseholdPreferencesSQLiteRejectCompetingEdits(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	vars := householdEnvironment(t, scratchDatabase(t, ctx))
@@ -76,7 +76,7 @@ func TestHouseholdPreferencesPostgresRejectCompetingEdits(t *testing.T) {
 	}
 }
 
-func TestPersonPreferencesPostgresRenameAndArchiveAreAtomic(t *testing.T) {
+func TestPersonPreferencesSQLiteRenameAndArchiveAreAtomic(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	vars := householdEnvironment(t, scratchDatabase(t, ctx))
@@ -166,7 +166,7 @@ func TestPersonPreferencesPostgresRenameAndArchiveAreAtomic(t *testing.T) {
 	householdCount(t, first.Context(ctx), "people", 1)
 }
 
-func TestPersonPreferencesPostgresMigrationPreservesM1aIdentity(t *testing.T) {
+func TestPersonPreferencesSQLiteMigrationPreservesM1aIdentity(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	vars := householdEnvironment(t, scratchDatabase(t, ctx))

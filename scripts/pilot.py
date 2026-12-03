@@ -21,7 +21,7 @@ import urllib.request
 REPO = Path(__file__).resolve().parent.parent
 PROJECT = re.compile(r"homebase-pilot-[0-9a-f]{12,32}\Z")
 NONCE = re.compile(r"[0-9a-f]{32}\Z")
-SERVICES = {"db", "migrate", "web", "worker", "scheduler"}
+SERVICES = {"migrate", "web", "worker", "scheduler"}
 LABEL_PREFIX = "io.homebase.pilot."
 MAX_OUTPUT = 1024 * 1024
 
@@ -213,7 +213,7 @@ def resources(docker, validate_network=True):
         item = json.loads(raw)
         verify_labels(item["labels"], docker.state)
         service = item["labels"].get("com.docker.compose.service")
-        if service not in SERVICES or service != "db" and item.get("image") != docker.state["image"]:
+        if service not in SERVICES or item.get("image") != docker.state["image"]:
             raise PilotError("Unexpected pilot container identity. Nothing was removed.")
         for port, bindings in (item.get("ports") or {}).items():
             if validate_network and bindings and (service != "web" or port != "8000/tcp" or any(binding.get("HostIp") != "127.0.0.1" for binding in bindings)):
@@ -252,11 +252,9 @@ def ready_url(containers):
         raise PilotError("Pilot migration failed. State is preserved.")
     if set(services) != SERVICES or migration.get("Status") != "exited" or migration.get("ExitCode") != 0:
         return None
-    for name in ("db", "web", "worker", "scheduler"):
+    for name in ("web", "worker", "scheduler"):
         if services[name]["state"].get("Status") != "running":
             return None
-    if services["db"]["state"].get("Health", {}).get("Status") != "healthy":
-        return None
     bindings = (services["web"].get("ports") or {}).get("8000/tcp") or []
     if len(bindings) != 1 or bindings[0].get("HostIp") != "127.0.0.1":
         return None
@@ -289,14 +287,12 @@ def initialize(path, project):
     compose = (REPO / "compose.pilot.yaml").read_bytes()
     token = secrets.token_hex(16)
     image = "homebase-pilot:" + project.removeprefix("homebase-pilot-") + "-" + secrets.token_hex(8)
-    password = secrets.token_hex(32)
     values = {
         "PILOT_PROJECT": project, "PILOT_IMAGE": image, "PILOT_TOKEN": token,
         "PILOT_ENV_FILE": str(path / "pilot.env"), "PILOT_REPO": str(REPO),
-        "POSTGRES_PASSWORD": password,
         "APP_NAME": "Homebase isolated pilot", "APP_ENV": "production", "APP_DEBUG": "false",
         "APP_URL": "http://127.0.0.1", "APP_KEY": "base64:" + base64.b64encode(secrets.token_bytes(32)).decode(),
-        "DATABASE_URL": "postgres://homebase:" + password + "@db:5432/homebase?sslmode=disable",
+        "DATABASE_URL": "sqlite:///app/storage/homebase.sqlite",
         "SERVER_HOST": "0.0.0.0", "SERVER_PORT": "8000", "SESSION_DRIVER": "database",
         "CACHE_STORE": "database", "QUEUE_CONNECTION": "database", "LOG_CHANNEL": "stderr",
         "CACHE_PREFIX": "homebase_pilot_cache_",
@@ -309,6 +305,7 @@ def initialize(path, project):
     write_private(path / "compose.yaml", compose)
     write_private(path / "pilot.env", environment)
     state = {"version": 1, "project": project, "image": image, "token": token, "phase": "prepared", "endpoint": None,
+             "database": "sqlite",
              "resource_mutations_started": False,
              "compose_sha256": hashlib.sha256(compose).hexdigest(), "environment_sha256": hashlib.sha256(environment).hexdigest()}
     write_private(path / "state.json", json.dumps(state, sort_keys=True, indent=2) + "\n")
@@ -367,8 +364,8 @@ def start(path, project, wait_seconds):
 def status(path, state):
     docker = Docker(path, state)
     docker.discover()
-    _, containers = resources(docker)
-    if state["phase"] == "stopped" and not containers:
+    found, containers = resources(docker)
+    if state["phase"] == "stopped" and not any(found.values()):
         print("Pilot stopped.")
         return
     url = ready_url(containers)

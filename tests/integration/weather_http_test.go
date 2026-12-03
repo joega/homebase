@@ -19,7 +19,7 @@ import (
 	"go.laravel.com/db"
 )
 
-func TestWeatherPostgresHTTPQueueWorkerAndSchedulerShareSnapshots(t *testing.T) {
+func TestWeatherSQLiteHTTPQueueWorkerAndSchedulerShareSnapshots(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
 	defer cancel()
 	vars := householdEnvironment(t, scratchDatabase(t, ctx))

@@ -8,7 +8,7 @@ calendar, chores, shopping, people and device preferences. Notes, cookbook,
 media/Spotify and further integrations follow later. This repository is separate
 from the legacy application; existing household data remains untouched.
 
-Use Go templates and htmx, PostgreSQL, database-backed queues/cache and separate
+Use Go templates and htmx, SQLite, database-backed queues/cache and separate
 web/worker/scheduler processes. Pin Laravel while its Go implementation is beta.
 Keep provider requests centralized and snapshots shared across all devices.
 
@@ -62,7 +62,7 @@ update the active plan and continue within authorized scope.
 
 ## Migration contract
 
-Import from a consistent read-only SQLite snapshot into new PostgreSQL entities.
+Import from a consistent read-only legacy SQLite snapshot into new Homebase SQLite entities.
 Do not call legacy `dashboard.Open`, which performs migrations. Detect source
 schema variants and reject unsupported versions without changing either source
 or target. Preserve source identities/mappings, stable entry keys, occurrence
@@ -94,6 +94,21 @@ reconciliation; pointing back to an old database alone would lose changes.
 - 2026-12-02: M1d completed against the accepted Today concept. Normal summaries remain honest until M2–M4 connect them; fictional previews are read-only and absent outside local/testing. Section links use real anchors until full module destinations exist.
 
 - 2026-12-02: Started M2 with shared server-owned forecast/alert/AQ snapshots and explicit-demand NOAA observed radar. Chosen freshness/expiry policies are recorded in `docs/plans/002-weather.md`; the site’s six-hour fallback is not inherited.
+
+## Current database decision — 2026-12-03
+
+The user chose SQLite as the sole supported deployment database for this low-traffic,
+single-server household. PostgreSQL is removed from runtime registration, Compose
+and current test/backup/pilot workflows. Web, migration, worker and scheduler share
+one local storage directory; the pinned driver enables WAL, foreign keys, immediate
+write transactions and a five-second busy timeout. Keep the directory on a local
+disk, with backups made through SQLite’s consistent backup API. In-memory feature
+tests are supplemented by isolated file-backed integration and recovery checks.
+
+Earlier PostgreSQL evidence below is historical, not a continuing requirement or
+a claim that an existing database has been converted. Existing PostgreSQL volumes
+and actual household data are untouched. Real legacy migration/cutover and physical
+pilot remain deferred.
 
 ## Latest verification
 
@@ -233,3 +248,14 @@ critical operational inputs. M5/M6 are not marked complete from tooling alone.
   evaluation. Added hidden local account password recovery and login-rehash CAS,
   preserving account roles/profile links and household records. Operational
   source/server/cutover inputs remain deferred until the user resumes that work.
+
+- 2026-12-03: User explicitly selected SQLite and removal of PostgreSQL dependencies.
+  Current implementation and acceptance now target local file-backed SQLite.
+
+SQLite-only verification passes full formatting/vet/features, 42 operator checks,
+all file-backed integration cases (including real scheduler/competing worker
+processes, shared sessions/cache, concurrency and restart), static binary build
+and Compose configuration. Consistent online backup/fresh-file restore preserves
+all tables and supports restored HTTP authentication/read/write/next IDs. Actual
+container startup remains a host-terminal check; existing PostgreSQL data is
+preserved, not converted. Detailed evidence is in `005-migration-pilot.md`.

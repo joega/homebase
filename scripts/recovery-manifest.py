@@ -147,11 +147,11 @@ def create_manifest(args):
 
 def main(argv=None):
     parser = SafeParser(description=__doc__)
-    parser.add_argument("--dump", required=True, help="Explicit PostgreSQL recovery archive.")
-    parser.add_argument("--binary", required=True, help="Exact application binary for this archive.")
+    parser.add_argument("--dump", required=True, help="Explicit protected standalone SQLite backup.")
+    parser.add_argument("--binary", required=True, help="Exact application binary for this backup.")
     parser.add_argument("--output", required=True, help="Private JSON destination, without input paths.")
     parser.add_argument("--image-digest", help="Immutable image identity when containers are used.")
-    parser.add_argument("--schema-identity", help="Release/migration identity verified against the dump.")
+    parser.add_argument("--schema-identity", help="Release/migration identity verified against the backup.")
     parser.add_argument("--environment-backup", help="Explicit protected backup, hashed without decoding.")
     parser.add_argument("--for-restore", action="store_true", help="Require environment backup and schema identity.")
     parser.add_argument("--overwrite", action="store_true", help="Explicitly replace a separate existing manifest.")

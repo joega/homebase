@@ -13,14 +13,17 @@ executing their corresponding operational steps.
 ## Identify the actual operation
 
 Keep a private operator record of the source service/process identities, every
-writer, explicit IANA source timezone, source namespace, final target database,
+writer, explicit IANA source timezone, source namespace, final target SQLite file,
 release/image identity, administrator/account policy, LAN/private-VPN URL,
 devices, original homepages, freeze window and recovery owner. These values are
 unknown here. Do not substitute the development database, a synthetic pilot or
 a guessed service name. A source namespace identifies the same old household
 across snapshots; it is not a way to bypass a changed-snapshot conflict.
 
-Choose a fresh final target distinct from all synthetic and actual pilot data.
+Choose a fresh final SQLite target distinct from all synthetic and actual pilot
+data. Preserve any previous Homebase PostgreSQL database/volume; no automatic
+conversion, test-account transfer or deletion is part of this runbook. The legacy
+Home HQ importer accepts its supported SQLite schemas, not Homebase PostgreSQL.
 The importer requires empty household/person/device/Calendar/Chores/Shopping/
 provider/import tables. Preprovisioned accounts may remain only when unlinked
 to people. Do not complete first-run household/profile setup before import, or
@@ -29,8 +32,8 @@ needs an explicit migration/reconciliation decision; automatic merge is absent.
 
 Use the matching built release with a protected, explicitly reviewed target
 environment and working directory. Keep the complete environment and `APP_KEY`
-backed up as described in [recovery.md](recovery.md). Database passwords/URLs,
-tokens and application keys belong in that protected process configuration,
+backed up as described in [recovery.md](recovery.md). The database location,
+provider tokens and application keys belong in that protected process configuration,
 not command arguments, shell tracing or public logs. Do not let an unrelated
 checkout's default `.env` choose the target.
 
@@ -44,12 +47,12 @@ public evidence:
 | `source/snapshot.sqlite` and `source/receipt.json` | Complete standalone final snapshot and acquisition/hash receipt |
 | `inspect.json` | Snapshot/schema hashes, source shape and complete inventory |
 | `dry-run.json` | Validated plan hash, counts, fixed warnings and target preflight |
-| `pre-apply.dump` and its manifest | Exact PostgreSQL state and matching release/environment before apply |
+| `pre-apply.sqlite` and its manifest | Consistent Homebase SQLite state and matching release/environment before apply |
 | `apply.json` | Successful import identity/count receipt, or retained failure evidence |
 | `verify.json` | Immediate normalized source/target reconciliation |
-| `post-import.dump` and its manifest | Verified imported baseline before household writes |
+| `post-import.sqlite` and its manifest | Verified imported baseline before household writes |
 | Private pilot/switch record | Account/device checks, endpoint, physical results and homepage changes |
-| Later observation dumps/reports | Evidence of new writes and any recovery decision |
+| Later observation snapshots/reports | Evidence of new writes and any recovery decision |
 
 No household name, source path, raw plan/provenance, account secret, image
 credential or report content belongs in the public repository. Counts and
@@ -147,12 +150,14 @@ nonempty target or receipt conflict is a failed preflight. Keep source and targe
 unchanged and resolve the actual issue; do not repair private input by guessing,
 change namespace to force a merge or repeatedly retry against an evolving target.
 
-Before apply, make a fresh protected PostgreSQL custom dump of the reviewed
-target, including its schema/accounts and any allowed baseline. Record the exact
+Before apply, make a fresh protected, consistent SQLite snapshot of the reviewed
+target, including its schema/accounts and any allowed baseline. Use SQLite backup
+semantics or a verified stopped consistent copy; do not copy an active main file
+while ignoring its WAL/shared-memory companions. Record the exact
 binary/schema/image and complete environment backup with a private manifest.
 Follow [the backup/restore procedure](recovery.md); never overwrite an older
-protected backup. Verify recovery in a fresh isolated database before the actual
-switch. The final source hash and pre-apply dump must describe this final freeze,
+protected backup. Verify recovery in a fresh isolated SQLite database before the actual
+switch. The final source hash and pre-apply snapshot must describe this final freeze,
 not just an earlier synthetic or pilot run.
 
 ## Apply once and reconcile before admitting writes
@@ -199,9 +204,10 @@ provider or operational setting; those require the checks below. After legitimat
 new household writes, drift against the original source can be expected evidence
 to review, never an instruction to restore the old state automatically.
 
-Preserve the successful receipt/reconciliation and a fresh post-import dump plus
-matching private manifest. In a restored isolated copy, verify imported next-ID
-sequences by creating new fictional records and checking noncolliding IDs. Test
+Preserve the successful receipt/reconciliation and a fresh consistent post-import
+SQLite snapshot plus matching private manifest. In a restored isolated copy,
+verify imported next-ID allocation by creating new fictional records and checking
+noncolliding IDs. Test
 real HTTP password authentication, persistence and recovery against the same
 release/environment. Do not add fictional acceptance data to the final household
 target to make a test pass. Keep its immediate reconciled baseline intact until
@@ -273,7 +279,7 @@ The exact implementation/acceptance references are
 [guarded snapshot contracts](../legacysnapshot/README.md),
 [frozen-source acquisition](../scripts/legacy-snapshot.py),
 [import/receipt policy](../legacyimport/README.md),
-[PostgreSQL restore acceptance](../tests/integration/recovery_test.go),
+[SQLite restore acceptance](../tests/integration/recovery_test.go),
 [recovery manifests](../scripts/recovery-manifest.py) and
 [isolated pilot tooling](../scripts/pilot.py).
 

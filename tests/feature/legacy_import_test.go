@@ -406,40 +406,22 @@ func TestLegacyImportTargetFailureAfterPartialInsertsRollsBackAndRedactsDriverDe
 	opts := legacyOptions(t, path)
 	before, _ := os.Stat(path)
 	const marker = "FICTIONAL_PRIVATE_TARGET_TRIGGER"
-	if db.From(c.Context()).Dialect() == db.Postgres {
-		_, e := db.Exec(c.Context(), `CREATE FUNCTION synthetic_import_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.id=611 AND EXISTS(SELECT 1 FROM households WHERE id=1) AND EXISTS(SELECT 1 FROM shopping_items WHERE id=610) THEN RAISE EXCEPTION 'FICTIONAL_PRIVATE_TARGET_TRIGGER'; END IF; RETURN NEW; END $$`)
-		if e != nil {
-			t.Fatal("install private synthetic failure function")
-		}
-		_, e = db.Exec(c.Context(), `CREATE TRIGGER synthetic_import_failure BEFORE INSERT ON shopping_items FOR EACH ROW EXECUTE FUNCTION synthetic_import_failure()`)
-		if e != nil {
-			t.Fatal("install private synthetic failure trigger")
-		}
-	} else {
-		_, e := db.Exec(c.Context(), `CREATE TRIGGER synthetic_import_failure BEFORE INSERT ON shopping_items WHEN NEW.id=611 AND EXISTS(SELECT 1 FROM households WHERE id=1) AND EXISTS(SELECT 1 FROM shopping_items WHERE id=610) BEGIN SELECT RAISE(ABORT,'FICTIONAL_PRIVATE_TARGET_TRIGGER'); END`)
-		if e != nil {
-			t.Fatal("install private synthetic failure trigger")
-		}
+	_, e := db.Exec(c.Context(), `CREATE TRIGGER synthetic_import_failure BEFORE INSERT ON shopping_items WHEN NEW.id=611 AND EXISTS(SELECT 1 FROM households WHERE id=1) AND EXISTS(SELECT 1 FROM shopping_items WHERE id=610) BEGIN SELECT RAISE(ABORT,'FICTIONAL_PRIVATE_TARGET_TRIGGER'); END`)
+	if e != nil {
+		t.Fatal("install private synthetic failure trigger")
 	}
-	_, e := legacyimport.Apply(c.Context(), path, opts)
+
+	_, e = legacyimport.Apply(c.Context(), path, opts)
 	if !errors.Is(e, legacyimport.ErrTarget) || strings.Contains(e.Error(), marker) || strings.Contains(e.Error(), "INSERT") || strings.Contains(e.Error(), "shopping_items") {
 		t.Fatal("partial target failure was not redacted and rolled back")
 	}
 	legacyEmpty(t, c)
 	c.AssertDatabaseCount("users", 1)
 	c.AssertDatabaseCount("legacy_import_locks", 1)
-	if db.From(c.Context()).Dialect() == db.Postgres {
-		if _, e = db.Exec(c.Context(), `DROP TRIGGER synthetic_import_failure ON shopping_items`); e != nil {
-			t.Fatal(e)
-		}
-		if _, e = db.Exec(c.Context(), `DROP FUNCTION synthetic_import_failure()`); e != nil {
-			t.Fatal(e)
-		}
-	} else {
-		if _, e = db.Exec(c.Context(), `DROP TRIGGER synthetic_import_failure`); e != nil {
-			t.Fatal(e)
-		}
+	if _, e = db.Exec(c.Context(), `DROP TRIGGER synthetic_import_failure`); e != nil {
+		t.Fatal(e)
 	}
+
 	if _, e = legacyimport.Apply(c.Context(), path, opts); e != nil {
 		t.Fatal("clean retry after explicit trigger removal failed", e)
 	}

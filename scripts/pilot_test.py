@@ -55,11 +55,9 @@ class FakeDocker:
             state = {"Status": "running", "ExitCode": 0}
             if service == "migrate":
                 state = {"Status": "exited", "ExitCode": 1 if self.failed_migration else 0}
-            if service == "db":
-                state["Health"] = {"Status": "healthy"}
             ports = {"8000/tcp": [{"HostIp": "0.0.0.0" if self.bad_port else "127.0.0.1", "HostPort": "49231"}]} if service == "web" else {}
             return 0, json.dumps({"labels": self.labels(docker, service), "state": state, "ports": ports,
-                                 "image": "postgres:18" if service == "db" else docker.state["image"]})
+                                 "image": docker.state["image"]})
         if args[0] in {"network", "volume"} and args[1] == "inspect":
             if self.unlabeled_named_resource and args[-1].endswith("_pilot-data"):
                 return 0, "{}"
@@ -136,7 +134,10 @@ class PilotTest(unittest.TestCase):
         self.assertIn('QUEUE_CONNECTION="database"', environment)
         self.assertIn('SESSION_DRIVER="database"', environment)
         self.assertIn('CACHE_STORE="database"', environment)
-        self.assertRegex(environment, r'POSTGRES_PASSWORD="[0-9a-f]{64}"')
+        self.assertIn('DATABASE_URL="sqlite:///app/storage/homebase.sqlite"', environment)
+        self.assertNotIn("POSTGRES_PASSWORD", environment)
+        self.assertNotIn("postgres:", environment)
+        self.assertEqual(state["database"], "sqlite")
         self.assertIn('APP_KEY="base64:', environment)
         self.assertEqual(self.invoke("status")[:2], (0, "Pilot healthy.\nhttp://127.0.0.1:49231\n"))
         self.assertEqual(self.invoke("stop")[:2], (0, "Pilot stopped.\n"))
@@ -284,6 +285,18 @@ class PilotTest(unittest.TestCase):
         self.assertNotIn("env_file: .env", text)
         self.assertIn("env_file: ${PILOT_ENV_FILE", text)
         self.assertIn('command: ["migrate", "--force"]', text)
+        self.assertIn("pilot-data:/app/storage", text)
+        self.assertNotIn("  db:", text)
+        self.assertNotIn("postgres", text.lower())
+        self.assertNotIn("POSTGRES_PASSWORD", text)
+
+    def test_sqlite_pilot_readiness_has_no_database_server_dependency(self):
+        self.assertEqual(self.invoke("start")[0], 0)
+        self.assertEqual(pilot.SERVICES, {"migrate", "web", "worker", "scheduler"})
+        state = pilot.load_state(self.path)
+        docker = pilot.Docker(self.path, state)
+        _, containers = pilot.resources(docker)
+        self.assertEqual(pilot.ready_url(containers), "http://127.0.0.1:49231")
 
 
 if __name__ == "__main__":

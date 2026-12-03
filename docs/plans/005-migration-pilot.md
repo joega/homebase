@@ -5,6 +5,24 @@ complete synthetic importer/recovery/pilot tooling before requesting critical
 private source/target/deployment decisions. No actual household database has been
 inspected. M5 is not complete merely because its tooling or documentation exists.
 
+## Database scope update — 2026-12-03
+
+The user chose SQLite only to reduce dependencies on a low-traffic home server.
+Earlier PostgreSQL results in this plan are historical. Current work removes the
+PostgreSQL service/driver and converts independent-pool, HTTP, background job,
+import and recovery verification to fresh temporary SQLite files. No actual
+PostgreSQL data or old-app household data is being migrated or deleted. Web,
+worker, scheduler and migrations must share one persistent local directory, and
+backup/restore must include WAL commits through the SQLite backup API.
+
+- [x] Full memory feature suite, file-backed concurrency/integration and real
+  process scheduler/competing-worker/cache/restart checks.
+- [x] Consistent SQLite backup/fresh-file restore, authentication/read/write,
+  full inventory and next-ID evidence.
+- [x] SQLite-only Compose/pilot configuration, guarded tooling and operator docs.
+- [ ] Rebuilt containers on Docker-capable host; actual household/physical pilot
+  remains deferred and is not proved by configuration checks.
+
 ## Source contracts found by read-only code audit
 
 - Never call legacy `dashboard.Open` or its CLI `-backup`: application startup
@@ -187,3 +205,39 @@ the built command on a real PTY with a disposable PostgreSQL account; it asserts
 no secret echo and exact leading/trailing spaces. The Docker image must be
 rebuilt/recreated before running the recovery command against the user's own
 account. No schema change, data import or actual password reset was performed.
+
+## SQLite verification — 2026-12-03
+
+Full `make check` passes (feature suite 5.279s, 42 synthetic Python operator
+checks 3.633s). Full `make test-integration` passes in 4.602s using private local
+SQLite files, with no external database URL/server. All prior independent-pool
+CAS/replay, import, permission, forward-migration and real HTTP/session checks
+remain active. A separate-process regression runs the built scheduler and two
+competing workers against the same queue/cache and verifies restart persistence.
+Subprocesses run outside the checkout to avoid loading its private environment.
+The application/test dependency list contains no PostgreSQL driver or pgx package;
+`go mod tidy` removes direct PostgreSQL requirements. Framework upstream checksum
+entries may remain in go.sum without being linked into Homebase.
+
+SQLite recovery passes online backup while the application remains open, exact
+all-table inventory, fresh-file restore, HTTP authentication/read/write, retained
+unknown attribution/BLOBs/local dates and noncolliding IDs. Eight Python recovery
+checks also prove WAL-only committed rows survive and refuse corrupt/hash-mismatched
+backups, existing outputs, even empty/dangling destination companions, unsafe
+source aliases/permissions, changed source identity and publication failures.
+The restore test now explicitly protects its fresh destination directory; its
+initial permission refusal was a test setup failure, not weakened safety.
+
+`CGO_ENABLED=0 make build`, normal Compose configuration, isolated pilot
+configuration and 17 fake-Docker pilot guard checks pass. Docker container build,
+startup and actual-device behavior are not claimed. Native storage defaults to
+`storage/homebase.sqlite`; all container services share `homebase-data:/app/storage`.
+The local database setting was switched with a private ignored copy of its prior
+configuration. Actual database rows/old PostgreSQL volume were neither read for
+fixtures nor converted/deleted; a new SQLite target needs its own administrator.
+
+Testing exposed an existing hidden-input ordering race: the terminal prompt could
+appear before echo was disabled. Linux maintenance now disables echo before each
+prompt; actual PTY checks cover immediate input, exact whitespace, no echo and
+Ctrl+C restoration. Other operating systems refuse unsupported interactive secret
+entry with a fixed message. No actual account credential was changed by this work.

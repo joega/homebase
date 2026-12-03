@@ -30,7 +30,7 @@ func integrationChoreInput() chores.Input {
 	return chores.Input{Key: chores.NewKey(), Title: "Fictional scratch dishes", Routine: "Morning", RepeatEvery: 1, HouseholdVersion: 1}
 }
 
-func TestChoresPostgresReplayMetadataAndCompletionAcrossPools(t *testing.T) {
+func TestChoresSQLiteReplayMetadataAndCompletionAcrossPools(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 35*time.Second)
 	defer cancel()
 	one, two, a, b := calendarApplications(t, ctx)
@@ -109,7 +109,7 @@ func TestChoresPostgresReplayMetadataAndCompletionAcrossPools(t *testing.T) {
 	}
 }
 
-func TestChoresPostgresEligibilitySerializesCompletionAndRollsBackBatch(t *testing.T) {
+func TestChoresSQLiteEligibilitySerializesCompletionAndRollsBackBatch(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	one, _, a, b := calendarApplications(t, ctx)
@@ -163,7 +163,7 @@ func TestChoresPostgresEligibilitySerializesCompletionAndRollsBackBatch(t *testi
 	}
 }
 
-func TestChoresPostgresForwardMigrationPreservesCalendarAndDefaultsEligibility(t *testing.T) {
+func TestChoresSQLiteForwardMigrationPreservesCalendarAndDefaultsEligibility(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 35*time.Second)
 	defer cancel()
 	vars := householdEnvironment(t, scratchDatabase(t, ctx))
