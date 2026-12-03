@@ -5,15 +5,15 @@ server-rendered templates, htmx and PostgreSQL. It will run on a home server,
 reachable over the LAN and private VPN, with layouts for shared displays,
 computers and phones.
 
-The foundation, M1 household shell, M2 weather and M3 sports are complete, including Today,
-household setup, people/settings, approved devices and shared weather/sports snapshots.
+The foundation and M1–M4 are complete: Today, household setup, people/settings,
+approved devices, shared weather/sports, Calendar, Chores and Shopping.
 An explicitly provisioned administrator can name the home, select its time zone
 and optionally create a separate household profile. Members can sign in to the
 shared homepage, browse people and choose attribution for their browser session.
 Administrators can edit household settings and add, rename or archive people.
-Today uses saved weather/alert snapshots and favorite-team games; calendar,
-chores and shopping remain explicit not-connected summaries until M4. It never
-invents live data or confirms an empty schedule from an unavailable source.
+Today combines saved weather/alerts and favorite-team games with current
+household agenda, due chores and needed shopping items. It never invents live
+data or confirms an empty schedule from an unavailable source.
 
 The diagnostic `/foundation` page remains available only in `local` and
 `testing` environments to exercise htmx and the scheduler-to-worker heartbeat.
@@ -74,9 +74,8 @@ saved record to end access everywhere. Device credentials expire after 180 days
 without automatic renewal. Use accounts to perform ordinary writes until later
 modules define their explicit device capabilities.
 
-Today’s Weather and Sports links open their full screens; the other section links
-jump to their summary, preserving keyboard focus. Full module destinations will
-replace those remaining anchors as M4 arrives.
+All household section links open their focused screens. Fictional Today previews
+retain in-page summary anchors and never mutate household records.
 The header shows the household’s local date and a page as-of time; it does not
 poll providers, tick a live clock or refresh over open forms. Other tabs cannot
 replace a dirty form’s values, focus or scroll. Snapshot freshness belongs to

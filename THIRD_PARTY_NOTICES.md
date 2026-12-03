@@ -78,3 +78,10 @@ scoped-clear contracts adapt Home HQ source/tests, Copyright (c) 2026 Joe Gaetan
 under MIT. Full notices are retained in `chores/LICENSE` and `shopping/LICENSE`.
 All committed household records, names and history fixtures are synthetic. No
 actual household database, photo, credential or runtime cache was copied.
+
+## Legacy snapshot tooling
+
+Exact supported source schemas and synthetic snapshot fixtures adapt Home HQ
+source/tests under MIT, Copyright (c) 2026 Joe Gaetano. The complete notice is
+retained in `legacysnapshot/LICENSE`. Inspection/read tooling does not run legacy
+startup or copy any actual household data into the repository.
