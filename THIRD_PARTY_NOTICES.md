@@ -22,10 +22,9 @@ Inter and Lora fonts are served from `public/fonts`, copied from Home HQ's
 vendored distributions. Their original SIL Open Font License notices are
 retained as `Inter-LICENSE.txt` and `Lora-LICENSE.txt` in that directory.
 
-No legacy household feature implementation, sports data/assets, weather media,
-analytics, map tiles, native weather shaders or provider responses have been
-copied into Homebase. Add appropriate provenance and notices when those
-components are adapted.
+No household records, credentials, legacy runtime caches, analytics, map tiles
+or native weather shaders have been copied into Homebase. Adapted source and
+public sample fixtures are described below.
 
 ## Generated weather backdrop
 
@@ -48,3 +47,18 @@ GeoNames supplies geocoding. NWS supplies official alerts and observed radar.
 The application includes nearby links and source/model/observation timestamps.
 See https://open-meteo.com/en/licence, https://www.geonames.org/,
 https://atmosphere.copernicus.eu/ and https://www.weather.gov/.
+
+## Sports implementation and public sample fixtures
+
+League/catalog identity, provider normalization, date/coverage/status contracts
+and selected public sample fixtures adapt Sportray's MIT-licensed source and
+tests. Copyright (c) 2026 Joe G. The complete notice is retained in
+`sports/LICENSE`. No sibling runtime cache, household preference data or team
+logo/image was copied. The Sports UI uses text abbreviations, not provider logos.
+
+Public ESPN, NHL and MLB StatsAPI responses supply sports data at runtime. Team
+names, scores and schedules retain their source labels and retrieval times;
+provider data and trademarks are not relicensed by the application's MIT license.
+Public sample fixtures under `sports/testdata` exercise parser contracts and
+contain no household data. Sources: https://www.espn.com/,
+https://www.nhl.com/ and https://www.mlb.com/.

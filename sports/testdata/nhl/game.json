@@ -1,0 +1,9 @@
+{
+ "id":2026020440,"gameDate":"2026-12-01","startTimeUTC":"2026-12-02T01:00:00Z",
+ "gameState":"LIVE","gameScheduleState":"OK","venue":{"default":"Demo arena"},
+ "periodDescriptor":{"number":2,"periodType":"REG"},
+ "clock":{"timeRemaining":"08:42","running":false,"inIntermission":false},
+ "tvBroadcasts":[{"network":"ABTV "}],
+ "awayTeam":{"id":3,"name":{"default":"New York Rangers"},"abbrev":"NYR","score":0},
+ "homeTeam":{"id":6,"name":{"default":"Boston Bruins"},"abbrev":"BOS","score":2}
+}

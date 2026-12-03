@@ -1,0 +1,9 @@
+{
+ "standingsDateTimeUtc":"2026-12-02T14:26:30Z",
+ "standings":[
+  {"seasonId":20262027,"date":"2026-12-02","conferenceAbbrev":"W","conferenceName":"Western","conferenceSequence":2,"gamesPlayed":26,"wins":17,"losses":6,"otLosses":3,"points":37,"goalDifferential":15,"teamName":{"default":"Dallas Stars"},"teamAbbrev":{"default":"DAL"}},
+  {"seasonId":20262027,"date":"2026-12-02","conferenceAbbrev":"E","conferenceName":"Eastern","conferenceSequence":1,"gamesPlayed":26,"wins":18,"losses":5,"otLosses":3,"points":39,"goalDifferential":18,"teamName":{"default":"Carolina Hurricanes"},"teamAbbrev":{"default":"CAR"}},
+  {"seasonId":20262027,"date":"2026-12-02","conferenceAbbrev":"W","conferenceName":"Western","conferenceSequence":1,"gamesPlayed":26,"wins":20,"losses":4,"otLosses":2,"points":42,"goalDifferential":21,"teamName":{"default":"Colorado Avalanche"},"teamAbbrev":{"default":"COL"}},
+  {"seasonId":20262027,"date":"2026-12-02","conferenceAbbrev":"E","conferenceName":"Eastern","conferenceSequence":2,"teamName":{"default":"Boston Bruins"},"teamAbbrev":{"default":"BOS"}}
+ ]
+}
