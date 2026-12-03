@@ -60,9 +60,9 @@ Browser-local state/cookies are outside SQLite and grant no Homebase authority.
   reconciliation and cannot overwrite target edits silently.
 - [ ] Reused IDs/orphan history/unknown attribution/uncredited done regressions.
 - [ ] Recurrence, archived assignments, photo hashes, preferences/settings policy.
-- [ ] PostgreSQL dump/restore into a fresh scratch DB, authentication/read/write
+- [x] PostgreSQL dump/restore into a fresh scratch DB, authentication/read/write
   verification and next-ID sequence evidence; no production provider activity.
-- [ ] Recovery manifest with app/schema/image identity, protected environment/key
+- [x] Recovery manifest with app/schema/image identity, protected environment/key
   backup and dump hashes; secrets excluded from logs/arguments/public artifacts.
 - [ ] Isolated Compose pilot with unique project/ports/volume and cleanup guards.
 - [ ] Actual read-only source, reviewed target identity policy, actual LAN/VPN
@@ -93,3 +93,16 @@ Continue independent useful work until those inputs are necessary.
   malformed/partial/future schema, changed/replaced files, cancellation, bounded
   reads and error redaction. The consistent standalone snapshot remains a caller
   precondition; transient concurrent mutations cannot be ruled out by inspection.
+
+- Recovery schema adds private import receipts, source mappings/settings/preferences
+  and exact person photo storage, with a singleton import lock. No public HTTP
+  surface exposes these private records. Existing records are untouched.
+- Lead verified real PostgreSQL custom-format dump/restore using two fresh random
+  databases and protected temporary files. Exact complete public-table inventory,
+  BLOBs/unknowns/local dates/keys, HTTP password sign-in and new writes/sequence
+  high-water marks pass. Corrupt archives and SQL failures over an existing schema
+  fail without partial target changes. No actual household backup was used.
+- Seven manifest selftests pass: explicit protected dump/environment artifacts,
+  binary/schema/image identity, input/output separation, restrictive permissions,
+  redacted failures and guarded atomic output. The manifest records artifacts;
+  it never declares actual recovery proven without a restore rehearsal.
