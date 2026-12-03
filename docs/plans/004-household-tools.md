@@ -103,3 +103,11 @@ follow verified M4 slices; actual household cutover requires concrete evidence.
   eligible. Historical weather/sports migration fixtures now use their original
   person columns, so they remain real old-schema upgrade checks. UI/Today and
   browser integration are still pending for Chores.
+
+- Shopping backend verified: strict store scope, duplicate manual intents versus
+  replay, row/household/actor CAS, pickup/reopen idempotence and separate creator/
+  picker snapshots; captured clear is atomic and excludes new/unreviewed items.
+  Archived store identity/assignments remain stable, new archived assignments
+  fail, and administrator rename/archive/restore uses CAS. SQLite/PostgreSQL
+  domain checks and five independent-pool PostgreSQL race/forward-migration
+  groups pass. Rendered lists, review forms and Today remain pending.
