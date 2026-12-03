@@ -172,12 +172,14 @@ func deadlines(r Request, d Data, now time.Time) (time.Time, time.Time) {
 	case Standings, Schedule:
 		fresh, expires = now.Add(time.Hour), now.Add(24*time.Hour)
 	default:
+		live := false
 		games := d.Games
 		if d.Detail != nil {
 			games = []Game{d.Detail.Game}
 		}
 		for _, g := range games {
 			if g.Status == "live" || g.Status == "intermission" {
+				live = true
 				fresh, expires = now.Add(time.Minute), now.Add(10*time.Minute)
 				break
 			}
@@ -185,7 +187,7 @@ func deadlines(r Request, d Data, now time.Time) (time.Time, time.Time) {
 		if r.Kind == Scores {
 			zone, _ := time.LoadLocation(r.Timezone)
 			today := now.In(zone).Format("2006-01-02")
-			if r.Date < today {
+			if r.Date < today && !live {
 				fresh, expires = now.Add(6*time.Hour), now.Add(48*time.Hour)
 			} else if len(games) == 0 && d.Complete {
 				fresh, expires = now.Add(time.Hour), now.Add(6*time.Hour)

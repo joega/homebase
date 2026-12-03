@@ -76,7 +76,7 @@ func (r *Requester) Get(ctx context.Context, endpoint string) ([]byte, error) {
 		return nil, &ProviderError{Kind: "provider_unavailable", RetryAfter: delay}
 	}
 	content, _, e := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-	if e != nil || content != "application/json" || resp.Header.Get("Warning") != "" {
+	if e != nil || (content != "application/json" && content != "application/ld+json") || resp.Header.Get("Warning") != "" {
 		return nil, &ProviderError{Kind: "invalid_content_type"}
 	}
 	body, e := io.ReadAll(io.LimitReader(resp.Body, (2<<20)+1))

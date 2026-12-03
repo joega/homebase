@@ -58,7 +58,7 @@ notifications, ticker, watches, betting, tickets and remote team logos are later
 | Current scoreboard / detail with live play | 1 minute | 10 minutes |
 | Current scheduled/mixed scoreboard / detail | 10 minutes | 2 hours |
 | Complete empty scoreboard | 1 hour | 6 hours, bounded by household date |
-| Historical scoreboard | 6 hours | 48 hours |
+| Historical scoreboard without live play | 6 hours | 48 hours |
 | Standings / listed team schedule | 1 hour | 24 hours |
 | Team catalog | 24 hours | 7 days |
 
@@ -106,3 +106,11 @@ cannot mix score snapshots from a prior household day context.
   due/backoff/expiry and passive reads are implemented with explicit bootstrap
   services and scheduler/worker registration. Browser/Today/HTTP integration
   remains in progress; M3 is not yet complete.
+
+- Lead reproduced all eight provider paths with publication-boundary validation.
+  The college-football catalog is 1,858,278 bytes of reviewed structured JSON
+  served as `application/ld+json`; transport now admits that exact JSON type as
+  well as `application/json`, retaining the 2 MiB bound, schema checks, warning
+  rejection and HTML denial. Regression tests pass. Historical-date games still
+  in live/intermission state keep one-minute fresh/ten-minute hard expiry after
+  household midnight; only finished/idle historical feeds use slower cadence.
