@@ -1,0 +1,11 @@
+<li class="sports-game" data-snapshot-now="{{.Feed.AsOfMillis}}" data-snapshot-fresh="{{.Feed.FreshUntil}}" data-snapshot-expires="{{.Feed.ExpiresAt}}" data-snapshot-kind="sports" data-state="{{.Feed.State}}">
+    <div class="sports-game-main" data-snapshot-payload>
+        <span class="sports-game-league">{{.League}}</span>
+        <a class="sports-team sports-team-home" href="{{.HomeURL}}">{{if .HomeFavorite}}<svg class="sports-star" viewBox="0 0 24 24" aria-label="Favorite team"><path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/></svg>{{else}}<span class="sports-star-space" aria-hidden="true"></span>{{end}}<span class="sports-team-mark" aria-hidden="true">{{.HomeAbbreviation}}</span><span class="sports-team-name">{{.Home}}</span></a>
+        <span class="sports-versus" aria-hidden="true">vs</span>
+        <a class="sports-team sports-team-away" href="{{.AwayURL}}">{{if .AwayFavorite}}<svg class="sports-star" viewBox="0 0 24 24" aria-label="Favorite team"><path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/></svg>{{end}}<span class="sports-team-mark" aria-hidden="true">{{.AwayAbbreviation}}</span><span class="sports-team-name">{{.Away}}</span></a>
+        <strong class="sports-score">{{.Score}}</strong><span class="sports-game-status">{{.Status}}</span>
+        <a class="sports-game-details" href="{{.URL}}" aria-label="Details: {{.Home}} versus {{.Away}}">Details<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg></a>
+    </div>
+    <p class="snapshot-status sports-local-status" data-snapshot-status role="status" hidden></p><p class="snapshot-expired sports-local-status" data-snapshot-expired role="status" hidden>Expired saved scores. Refresh the view to check for an update.</p>
+</li>

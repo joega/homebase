@@ -59,7 +59,7 @@ notifications, ticker, watches, betting, tickets and remote team logos are later
 | Current scheduled/mixed scoreboard / detail | 10 minutes | 2 hours |
 | Complete empty scoreboard | 1 hour | 6 hours, bounded by household date |
 | Historical scoreboard without live play | 6 hours | 48 hours |
-| Standings / listed team schedule | 1 hour | 24 hours |
+| Standings / listed team schedule without live play | 1 hour | 24 hours |
 | Team catalog | 24 hours | 7 days |
 
 Failures retain last-good clocks and payload until hard expiry and visibly mark
@@ -70,18 +70,18 @@ cannot mix score snapshots from a prior household day context.
 
 ## Acceptance
 
-- [ ] All eight score/catalog/schedule adapters; strict statuses, identity,
+- [x] All eight score/catalog/schedule adapters; strict statuses, identity,
   nullability, TBD, local dates, response bounds and incomplete admission.
-- [ ] Six supported standings and optional game details with truthful sources.
-- [ ] Following/favorite permissions, persistence, CAS and retained drafts.
-- [ ] Independent durable feeds, leases, cancellation, backoff, expiry, bounded
+- [x] Six supported standings and optional game details with truthful sources.
+- [x] Following/favorite permissions, persistence, CAS and retained drafts.
+- [x] Independent durable feeds, leases, cancellation, backoff, expiry, bounded
   demands and passive reads; scheduler/worker integration and concurrency races.
-- [ ] Sports/Following/date/filter/team/standings/detail UI and real Today summary.
-- [ ] Protected local/testing fictional previews, no production query bypass.
-- [ ] Full SQLite/PostgreSQL, real HTTP/worker/scheduler, vet/build/Compose checks.
-- [ ] Desktop/phone/1024×600, saved layouts, keyboard/focus/scroll/form/conflict/
+- [x] Sports/Following/date/filter/team/standings/detail UI and real Today summary.
+- [x] Protected local/testing fictional previews, no production query bypass.
+- [x] Full SQLite/PostgreSQL, real HTTP/worker/scheduler, vet/build/Compose checks.
+- [x] Desktop/phone/1024×600, saved layouts, keyboard/focus/scroll/form/conflict/
   failure/expiry browser checks; concept comparison and independent review.
-- [ ] Bounded public live-provider smoke and privacy audit before public push.
+- [x] Bounded public live-provider smoke and privacy audit before public push.
 
 ## Progress
 
@@ -114,3 +114,34 @@ cannot mix score snapshots from a prior household day context.
   rejection and HTML denial. Regression tests pass. Historical-date games still
   in live/intermission state keep one-minute fresh/ten-minute hard expiry after
   household midnight; only finished/idle historical feeds use slower cadence.
+
+- Browser/Today slice completed with independent per-league Today source/game
+  clocks, favorite-only summaries, six supported standings, actual-date details,
+  newest saved detail/score/schedule selection and exact return context. A newer
+  basic game drops older optional detail facts. Protected fictional previews
+  use their own fixed date bounds even when the app clock advances to2028.
+- Actual HTTP/database-queue/separate-worker/scheduler integration found and
+  fixed a moving-clock first-worker eligibility bug: recapture the clock after
+  creating followed feeds. First queued updates now publish immediately; fresh
+  scheduler cycles reuse snapshots and leave no pending/failed jobs.
+- Team-list request htmx responses return a status fragment only, preserving
+  dirty selections/focus/scroll. No-JavaScript navigation behavior is explained.
+  HTML list names use framework-supported bracket syntax. Catalog filtering is
+  entirely local. No automatic provider fetch, form save replay or page refresh.
+- Lead Chromium/Playwright tests pass: setup, following/favorites/catalogfilter,
+  dirty htmx request, All/Live/Favorites, standings, listed schedule/details/back,
+  passive Today/GETs, all eight leagues, retainedCASdraft, member/deviceboundary,
+  five previewstates, independent expiry/no network/focus/scroll and localgroup
+  status/count retirement. All three saved layouts pass native1520×1034,
+  phone390×844 and frame1024×600 across scores/standings/schedules; desktop1280×900,
+  actual Today/legacy preview containment and no-JavaScript controls also pass.
+  Reference/final screenshots inspected with view_image; ledger in design/README.
+- Full SQLite/PostgreSQL suites, real HTTP/worker/scheduler and independent-pool
+  races, vet/build/Compose configuration and independent review pass. Lead live
+  smoke validates every league catalog/score path, all supported standings,
+  representative exact details and all eight listed schedules. Empty/offseason,
+  unpublished soccer phases and college scope remain honestly partial.
+- M3 acceptance is complete. Physical-device readability/browser/performance
+  and rebuilt-container runtime remain pilot work; no actual household database
+  was used. Source fixtures and public metadata were checked before publicpush.
+  M4 household tools is next. Screenshots/temporary fixtures stay outsideGit.

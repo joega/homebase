@@ -107,12 +107,19 @@ type Group struct {
 }
 
 type Game struct {
-	Home     string
-	Away     string
-	Time     string
-	League   string
-	HomeTone string
-	AwayTone string
+	Home                                       string
+	Away                                       string
+	Time                                       string
+	League                                     string
+	HomeTone                                   string
+	AwayTone                                   string
+	URL, Score, Status, Source, Updated, State string
+	AsOfMillis, FreshUntil, ExpiresAt          int64
+}
+type SportsFeed struct {
+	League, State, Message, Updated, Source string
+	AsOfMillis, FreshUntil, ExpiresAt       int64
+	ConfirmedEmpty                          bool
 }
 
 type AlertItem struct {
@@ -136,6 +143,8 @@ type Summaries struct {
 	Shopping         []Group
 	SportsSnapshot   Snapshot
 	Games            []Game
+	SportsFeeds      []SportsFeed
+	SportsMessage    string
 }
 
 // Page is the Today read model. Unavailable source payloads are omitted here,
@@ -159,6 +168,8 @@ type Page struct {
 	Chores         []Group
 	Shopping       []Group
 	Games          []Game
+	SportsFeeds    []SportsFeed
+	SportsMessage  string
 	DueCount       int
 	NeededCount    int
 }
@@ -183,6 +194,8 @@ func Compose(name, timezone string, now time.Time, summaries Summaries) (Page, e
 		SportsStatus:   Assess(summaries.SportsSnapshot, now, zone),
 	}
 	page.Alerts.Items = slices.Clone(summaries.Alerts.Items)
+	page.SportsFeeds = slices.Clone(summaries.SportsFeeds)
+	page.SportsMessage = summaries.SportsMessage
 	if page.WeatherStatus.ShowData {
 		page.Weather = summaries.Weather
 		page.Weather.Hours = slices.Clone(summaries.Weather.Hours)
@@ -202,7 +215,7 @@ func Compose(name, timezone string, now time.Time, summaries Summaries) (Page, e
 			page.NeededCount += group.Count
 		}
 	}
-	if page.SportsStatus.ShowData {
+	if page.SportsStatus.ShowData || len(page.SportsFeeds) > 0 {
 		page.Games = slices.Clone(summaries.Games)
 	}
 	return page, nil

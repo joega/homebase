@@ -14,6 +14,12 @@ func Share(r *web.Request, next web.Next) *web.Response {
 	}
 	r = view.Share(r, "todayPage", isToday)
 	r = view.Share(r, "weatherPage", r.URL.Path == "/weather" || r.URL.Path == "/preview/weather")
+	r = view.Share(r, "sportsPage", r.URL.Path == "/sports" || r.URL.Path == "/preview/sports")
+	sportsLink := "/sports"
+	if r.URL.Path == "/preview/today" {
+		sportsLink = "#sports"
+	}
+	r = view.Share(r, "sportsLink", sportsLink)
 	weatherLink := "/weather"
 	if r.URL.Path == "/preview/today" {
 		weatherLink = "#weather"

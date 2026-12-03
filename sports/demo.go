@@ -47,7 +47,10 @@ func Demo(requests []Request, scenario string) (Settings, []Snapshot, time.Time,
 				}
 				d.Games = append(d.Games, g)
 				if r.Kind == Detail && g.ID == r.ID {
-					d.Detail = &GameDetail{Game: g, Notes: []string{"Fictional game for interface testing."}, Stats: []Stat{{"Shots", "12", "9"}}}
+					d.Detail = &GameDetail{Game: g, Notes: []string{"Fictional game for interface testing."}}
+					if g.Status != "scheduled" {
+						d.Detail.Stats = []Stat{{"Shots", "12", "9"}}
+					}
 				}
 			}
 		}

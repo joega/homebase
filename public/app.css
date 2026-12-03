@@ -1107,3 +1107,6 @@ body[data-layout="display"] .household-nav a {
 [data-snapshot-expired][hidden] {
   display: none !important;
 }
+
+#sports-team-options { max-height: 520px; overflow-y: auto; overscroll-behavior: contain; }
+#sports-team-options [data-team-choice][hidden] { display: none !important; }

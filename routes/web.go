@@ -15,6 +15,8 @@ import (
 	"app/handlers/people"
 	"app/handlers/sessions"
 	"app/handlers/setup"
+	sportshttp "app/handlers/sports"
+	"app/handlers/sportssettings"
 	weatherhttp "app/handlers/weather"
 	"app/handlers/weathersettings"
 )
@@ -34,6 +36,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/weather/units", weatherhttp.Units)
 		route.Post("/weather/radar", weatherhttp.Radar).Middleware(middleware.ThrottlePerMinute(6).WithBucket("weather-radar"))
 		route.Get("/weather/radar/image", weatherhttp.RadarImage)
+		route.Get("/sports", sportshttp.Show)
+		route.Post("/sports/load", sportshttp.Load).Middleware(middleware.ThrottlePerMinute(6).WithBucket("sports-demand"))
 		route.Get("/people", people.Index)
 		route.Get("/people/{person}", people.Show)
 	})
@@ -54,6 +58,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/settings/weather", weathersettings.Update).Middleware(middleware.ThrottlePerMinute(6).WithBucket("weather-configure"))
 		route.Post("/settings/weather/disconnect", weathersettings.Disconnect)
 		route.Post("/weather/refresh", weatherhttp.Refresh).Middleware(middleware.ThrottlePerMinute(3).WithBucket("weather-refresh"))
+		route.Get("/settings/sports", sportssettings.Show)
+		route.Post("/settings/sports", sportssettings.Update).Middleware(middleware.ThrottlePerMinute(6).WithBucket("sports-settings"))
+		route.Post("/settings/sports/teams", sportssettings.LoadTeams).Middleware(middleware.ThrottlePerMinute(6).WithBucket("sports-teams"))
 		route.Patch("/settings/household", householdsettings.Update)
 		route.Get("/people/create", people.Create)
 		route.Post("/people", people.Store)
@@ -71,6 +78,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/preview/weather/units", weatherhttp.PreviewUnits)
 		route.Post("/preview/weather/radar", weatherhttp.PreviewRadar)
 		route.Get("/preview/weather/radar/image", weatherhttp.PreviewRadarImage)
+		route.Get("/preview/sports", sportshttp.Preview)
+		route.Post("/preview/sports/load", sportshttp.PreviewLoad)
 	})
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {

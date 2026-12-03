@@ -31,6 +31,10 @@ func Show(r *web.Request) *web.Response {
 	}
 	summaries := today.Disconnected()
 	summaries.Weather, summaries.Alerts = weather.TodaySummary(reading, date.Now(r), unit)
+	summaries.SportsSnapshot, summaries.Games, summaries.SportsFeeds, summaries.SportsMessage, err = services.From(r).Sports.TodaySummary(r, household.Timezone)
+	if err != nil {
+		return web.Fail(err)
+	}
 	page, err := today.Compose(household.Name, household.Timezone, date.Now(r), summaries)
 	if err != nil {
 		return web.Fail(err)

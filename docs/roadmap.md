@@ -23,7 +23,7 @@ shared displays can receive ordinary household capabilities without admin rights
 | 0 Foundation | Pinned framework, templates/fragments, forms/validation/CSRF, sign-in, PostgreSQL, queue/scheduler, restart/build evidence | Complete |
 | 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | Complete |
 | 2 Weather | Shared validated ten-day forecasts, site-inspired browser UI, independent official alerts/AQ, observed US radar, Today summary | Complete — verification in `002-weather.md` |
-| 3 Sports | Following, eight leagues, scores, supported standings, game details, schedules, Today summary | In progress — active plan `003-sports.md` |
+| 3 Sports | Following, eight leagues, scores, supported standings, game details, schedules, Today summary | Complete — verification in `003-sports.md` |
 | 4 Household tools | Calendar/recurrence, chores/history/charts, shopping/stores and integrated Today summaries | Planned |
 | 5 Migration and pilot | Dry-run importer, reconciliation, restore rehearsal, home-server deployment, physical-device pilot | Planned |
 | 6 Cutover | Final backup/import, verified data, device homepage changes and recovery procedure | Planned |
@@ -163,6 +163,22 @@ screenshots/fixtures use disposable data only. The public repository audit found
 no actual secrets or household data; author metadata remains the user's stated
 `joe@gtno.net`. Physical frame and a rebuilt container are not claimed. M3 sports
 is the next work unit.
+
+M3 completes shared sports following/favorites, eight leagues, scores, six
+supported standings, exact details, bounded listed team schedules and favorite
+Today summaries. NHL/ESPN/MLB provider work is server-owned with durable feed
+leases, bounded requests/concurrency/demand, backoff, cancellation and independent
+freshness/expiry. GETs are passive. Scores retain unknown/TBD/null states and
+partial feeds never prove emptiness. College score scope is explicit; college
+standings remain unsupported. Detail views use the newest saved source and keep
+actual event dates/return context. Administrative CAS drafts and htmx team-list
+requests preserve unsaved selections. SQLite/PostgreSQL, real HTTP/worker/
+scheduler, races/forward migration, vet/build/Compose, public live smoke and
+independent review pass. Browser checks pass native/desktop/phone/frame and all
+saved layouts, permissions, filters, failure/expiry/no-network behavior and
+no-JavaScript controls. The public-source audit found no actual secrets or
+household data. Physical device and rebuilt-container runtime are not claimed.
+M4 household tools is next; detailed evidence is in `003-sports.md`.
 
 ## Source audit findings
 

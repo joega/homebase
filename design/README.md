@@ -232,3 +232,49 @@ with deliberate margins, a stable shared layout, obvious navigation and
 excellent readability. This is a UI concept for the household app itself, not a
 landing page. Maintain coherent components and spacing that can later adapt to
 1024x600 frame and 390px phone widths.
+
+## Sports implementation verification (M3)
+
+Reference: `design/sports-concept-v1.png`, built-in Image Gen, **1520×1034**.
+The brief specified the approved paper/sky/Lora/Inter shell, Sports selected,
+Demo sports, fixed Wednesday December2, eight league choices and Following,
+date/All-Live-Favorites controls, grouped live/upcoming/completed open rows,
+initial-only team marks, five fictional NBA/NHL/NFL/MLB games, Explore a league,
+standings/team schedules and source attribution. It excluded marketing, new
+modules, licensed logos, betting, tickets, notifications and bitmap controls.
+
+Lead compared this concept and final Playwright/system Chromium screenshots
+with `view_image` in the same QA pass at native **1520×1034**, plus desktop
+1280×900, phone390×844 and frame1024×600. The Browser plugin was unavailable;
+existing Playwright/system Chromium supplied DOM/console/interaction evidence.
+
+| Comparison | Evidence and rendered result |
+| --- | --- |
+| Copy/hierarchy | Sports/Demo sports/date, Following/eightleagues, All games/Live/Favorites, group counts, five fictional matchups and Explore actions retain their order and meaning. Above-fold differences are the explicit functional extensions below. |
+| Layout/density | Same open, aligned matchup rows and warm group strips; no nested card grid. Primary groups/exploration/source footer fit the native viewport; optional demo controls follow below. |
+| Typography | Local Lora headings and Inter controls, bold aligned scores, explicit control/caption scales and readable wrapped team names. Detail dates and standings headings follow the same system. |
+| Palette | Warm paper, sky margin, forest ink, terracotta actions, muted teal demo marker and quiet sage team initials match the coordinated sports concept. |
+| Icons/assets | Existing outline navigation, real SVG chevrons/refresh/settings and restrained favorite stars. Text initials replace team logos; no remote image downloads or screenshot UI. |
+| Spacing/containers | Thin separators, consistent row columns and 44px controls. Long schedule dates wrap and tables scroll within their own container on narrow screens. |
+| Responsive behavior | Phone matchups become readable two-team rows; league navigation wraps. Automatic/personal/shared-display layouts keep content inside the shell at native, phone and frame sizes. |
+
+Intentional extensions: retain the established global account/device navigation
+rather than adding the concept's extra Homebase wordmark; explicit **Go** date
+submission, **Load data** job demand, independent **Saved source status**, full
+household time zones/retrieval/event dates, MLB attribution and optional preview
+controls. Native date input formatting follows the browser locale. These are
+required workflow/data contracts, with no unexplained above-fold copy changes.
+
+Functional proof includes saved following/favorites, local catalog filtering,
+ordinary date/filter/league navigation, six supported standings, partial listed
+schedules, actual-date details, newest-source selection, context-preserving back,
+CAS drafts, account/device authority, dirty-form htmx update, independent source
+failure/expiry and no browser polling. Local game-group labels/counts retire
+with stale/expired payloads. Ordinary no-JavaScript controls remain usable. The
+page-identity/nonblank/overlay/console/screenshot/interaction checks pass. No
+material unexplained visual mismatch remains; the implementation was faithfully
+verified against the coordinated concept. Actual physical-frame/browser and
+container-rebuild evidence remain later pilot work.
+
+Final screenshots and disposable fixtures stay outside Git. The concept is a
+reference only, never actual household data or a runtime UI bitmap.

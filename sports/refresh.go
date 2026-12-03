@@ -40,6 +40,9 @@ func (s *Service) Refresh(ctx context.Context) error {
 			return e
 		}
 	}
+	// ensureFor stamps newly created rows using the current clock. Re-read it
+	// before selecting due work so the first moving-clock worker includes them.
+	now = date.Now(ctx).UTC()
 	feeds, e := model.Query[models.SportsFeed]().WhereGt("desired_until", now).WhereLe("next_attempt_at", now).WhereGroup(func(q *model.Builder[models.SportsFeed]) *model.Builder[models.SportsFeed] {
 		return q.WhereNull("lease_until").OrWhereLe("lease_until", now)
 	}).OrderBy("next_attempt_at").OrderBy("id").Limit(8).Get(ctx)
@@ -166,6 +169,15 @@ func (s *Service) refreshFeed(ctx context.Context, feed models.SportsFeed, timez
 }
 func deadlines(r Request, d Data, now time.Time) (time.Time, time.Time) {
 	fresh, expires := now.Add(10*time.Minute), now.Add(2*time.Hour)
+	// Team listings can include today's ongoing game. Its score obeys the live
+	// policy too, rather than inheriting the longer schedule retention window.
+	if r.Kind == Schedule {
+		for _, g := range d.Games {
+			if g.Status == "live" || g.Status == "intermission" {
+				return now.Add(time.Minute), now.Add(10 * time.Minute)
+			}
+		}
+	}
 	switch r.Kind {
 	case Catalog:
 		fresh, expires = now.Add(24*time.Hour), now.Add(7*24*time.Hour)

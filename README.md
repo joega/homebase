@@ -5,14 +5,14 @@ server-rendered templates, htmx and PostgreSQL. It will run on a home server,
 reachable over the LAN and private VPN, with layouts for shared displays,
 computers and phones.
 
-The foundation, M1 household shell and M2 weather are complete, including Today,
-household setup, people/settings, approved devices and shared weather snapshots.
+The foundation, M1 household shell, M2 weather and M3 sports are complete, including Today,
+household setup, people/settings, approved devices and shared weather/sports snapshots.
 An explicitly provisioned administrator can name the home, select its time zone
 and optionally create a separate household profile. Members can sign in to the
 shared homepage, browse people and choose attribution for their browser session.
 Administrators can edit household settings and add, rename or archive people.
-Today uses saved weather/alert snapshots; calendar, chores, shopping and sports
-remain explicit not-connected summaries until their milestones. It never
+Today uses saved weather/alert snapshots and favorite-team games; calendar,
+chores and shopping remain explicit not-connected summaries until M4. It never
 invents live data or confirms an empty schedule from an unavailable source.
 
 The diagnostic `/foundation` page remains available only in `local` and
@@ -74,9 +74,9 @@ saved record to end access everywhere. Device credentials expire after 180 days
 without automatic renewal. Use accounts to perform ordinary writes until later
 modules define their explicit device capabilities.
 
-Today’s Weather link opens the full weather screen; the other section links
+Today’s Weather and Sports links open their full screens; the other section links
 jump to their summary, preserving keyboard focus. Full module destinations will
-replace those remaining anchors as M3–M4 arrive.
+replace those remaining anchors as M4 arrives.
 The header shows the household’s local date and a page as-of time; it does not
 poll providers, tick a live clock or refresh over open forms. Other tabs cannot
 replace a dirty form’s values, focus or scroll. Snapshot freshness belongs to
@@ -154,6 +154,55 @@ In local/testing environments, authenticated household viewers can open
 contact providers or change household records; production does not register
 preview routes.
 
+## Sports
+
+After upgrading, migrate and restart web, worker and scheduler. An administrator
+opens **Settings → Sports following** to choose shared followed leagues. Request
+a saved team list, refresh the view after the worker finishes, choose favorites
+and save. Favorite selection does not automatically follow a league. Up to eight
+leagues and 32 favorite teams are shared across household viewers; changing a
+person/avatar never changes permissions. Conflicting edits retain drafts and
+require explicit recovery.
+
+Supported leagues are NHL, NFL, MLB, NBA, NCAA Football, Premier League, MLS and
+NCAA Men's Basketball. Standings are supported for the six professional leagues;
+college standings are explicitly unavailable. College daily scoreboards cover
+FBS football and Division I men's basketball and are labeled partial; catalog
+teams outside those scopes may have team schedules but cannot establish an
+empty daily slate. Scores retain scheduled/live/intermission/final/postponed/
+canceled/unknown states, nullable scores and Time TBD.
+
+**Sports** opens Following, league/date views, All/Live/Favorites filters,
+standings, exact game details and listed team schedules. **Load data** queues a
+shared request; **Refresh view** reads saved results. The scheduler maintains
+followed leagues' current household date and explicitly requested resources.
+Ordinary page reads never fetch providers, and another browser never starts a
+polling loop. Keep the worker and scheduler running. Game details reuse newer
+saved score/schedule data immediately; optional source details require a shared
+request and retain their own age. Back preserves the selected context.
+
+Team schedules list a bounded next-35-day window; unpublished phases/fixtures
+can be absent. They never claim an exhaustive next game. NHL and ESPN supply
+scores; MLB's bounded team schedules/details use official MLB StatsAPI with
+verified team identity translation. Provider endpoints can change; failures,
+leases, backoff and expiry are independent by resource/league. Source labels and
+retrieval times remain visible, and stale/expired data cannot establish a clear
+schedule. Live data, including overnight or team-listing games, expires quickly.
+See the [sports plan](docs/plans/003-sports.md) for exact policies.
+
+Today shows saved favorite-team games from followed leagues with independent
+source status. No household names, account/person information or device
+credentials are sent to sports providers. Requests contain public league/team/
+event identities and dates. No remote team logos, betting, ticketing, desktop
+notifications or ticker is introduced.
+
+The local/testing `/preview/sports` is protected, clearly fictional and read-only;
+production does not register preview routes. JavaScript retires saved labels and
+scores locally without networking; ordinary links/forms work without JavaScript,
+with age re-evaluated on reload. Team-list update requests preserve the current
+form with htmx; without JavaScript, save the draft before requesting an update or
+switching lists.
+
 ## Checks
 
 ```sh
@@ -221,7 +270,8 @@ integrations. Those features need explicit server/browser implementation here.
 
 The [roadmap](docs/roadmap.md) records scope and milestones; the
 [foundation plan](docs/plans/000-foundation.md),
-[household shell plan](docs/plans/001-household-shell.md) and
-[weather plan](docs/plans/002-weather.md) record implementation and verification.
+[household shell plan](docs/plans/001-household-shell.md),
+[weather plan](docs/plans/002-weather.md) and
+[sports plan](docs/plans/003-sports.md) record implementation and verification.
 Adapted assets and starter code retain their
 [third-party notices](THIRD_PARTY_NOTICES.md).

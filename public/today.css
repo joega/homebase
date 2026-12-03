@@ -861,3 +861,12 @@ body[data-layout="display"] .snapshot-note {
 .weather-band > [data-snapshot-expired] {
   grid-column: 1 / -1;
 }
+.today-sports-game { display: contents; }
+.connected-sports .today-sports-game { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; width: 100%; min-width: 0; }
+.connected-sports .sports-games { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); flex-basis: 100%; gap: 16px; }
+.connected-sports .sports-games li { white-space: normal; min-width: 0; flex-wrap: wrap; font-size: 17px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--line); }
+.connected-sports .game-league { font-size: 14px; overflow-wrap: anywhere; }
+.connected-sports .team-mark { font-size: 18px; padding: 8px 10px; min-height: 44px; }
+@media(max-width:700px) { .connected-sports .sports-games { grid-template-columns: minmax(0,1fr); } }
+.today-sports-game .today-game-details { font-size: 13px; min-height: 44px; display: inline-flex; align-items: center; }
+.today-sports-sources { display: flex; gap: 8px 24px; flex-wrap: wrap; margin-top: 8px; }
