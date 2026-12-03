@@ -11,9 +11,9 @@ follow verified M4 slices; actual household cutover requires concrete evidence.
 
 1. **M4a Calendar — complete:** event CRUD, four legacy views, recurrence,
    attribution, concurrency, Today and browser preferences.
-2. **M4b Chores — active:** routines, recurrence/due state, idempotent cycle completion,
+2. **M4b Chores — complete:** routines, recurrence/due state, idempotent cycle completion,
    reopen, retained credits/history, eligibility and charts.
-3. **M4c Shopping:** quantities, stores, picked-up attribution, idempotence and
+3. **M4c Shopping — complete:** quantities, stores, picked-up attribution, idempotence and
    snapshot-scoped clearing. Finish integrated Today and M4 acceptance.
 
 ## Calendar contracts
@@ -73,12 +73,12 @@ follow verified M4 slices; actual household cutover requires concrete evidence.
 
 - [x] M4a domain/recurrence/identity/attribution/CAS and timezone races.
 - [x] M4a four rendered views, forms/details, Today, preferences and browser QA.
-- [ ] M4b due/completion/reopen/retained-history/eligibility/chart behavior.
-- [ ] M4c shopping/stores/idempotence/snapshot-scoped clearing.
-- [ ] Integrated Today and permissions across accounts/devices/people.
-- [ ] Full SQLite/PostgreSQL, real HTTP/concurrency/forward migration, vet/build/
+- [x] M4b due/completion/reopen/retained-history/eligibility/chart behavior.
+- [x] M4c shopping/stores/idempotence/snapshot-scoped clearing.
+- [x] Integrated Today and permissions across accounts/devices/people.
+- [x] Full SQLite/PostgreSQL, real HTTP/concurrency/forward migration, vet/build/
   Compose, native/desktop/phone/frame/saved-layout browser checks and review.
-- [ ] Public-source privacy audit, small verified commits and documentation.
+- [x] Public-source privacy audit, small verified commits and documentation.
 
 ## Progress
 
@@ -139,3 +139,44 @@ follow verified M4 slices; actual household cutover requires concrete evidence.
   explicitly label static read-as-of time and original blank end, and provide
   scrollable phone/week/month layouts rather than unreadable condensed cells.
   Copy, all-day/timed distinctions and unknown creator/time are checked.
+
+### Chores, Shopping and M4 final evidence
+
+- Chores: eight HTTP acceptance groups pass SQLite/PostgreSQL, covering actual
+  native form controls, retained422/409 drafts and creation metadata, member/
+  device/admin boundaries, stale actor/household/date, independent completion
+  versions, replay/reopen, retained credit, eligibility CAS and local-date charts.
+  Blank historical attribution stays separate from known Household credit;
+  Household chart filters never absorb unknown credit.
+- Shopping: eleven HTTP groups pass SQLite/PostgreSQL, including manual duplicate
+  intents versus replay, creator versus picker, lexical validation/CAS drafts,
+  stable stores and archived assignments, admin-only CAS rename/archive/restore,
+  passive clear review, complete captured-set atomicity, new-item retention and
+  strict scopes. Pending-only Today summaries have one-minute freshness and
+  five-minute/midnight expiry; capacity makes only Shopping unavailable.
+- Actual disposable PostgreSQL Chromium flow passes Chores create/complete/replay/
+  reopen/rename/history/conflict/eligibility and Shopping create/replay/pickup/
+  edit conflict/captured scoped clear/new-item retention/store lifecycle/Today.
+  Native no-JavaScript actions work. Local stale/hard expiry makes no requests;
+  dirty forms retain focus, scroll and drafts.
+- Preview list/charts/history checks pass native1528×1029, desktop1280×900,
+  phone390×844 and frame1024×600. Shopping checks use native1532×1027 plus the
+  same three viewports. Ready/empty/long/filter/disclosure states and all actual
+  approved-device saved auto/personal/display layouts pass. QA devices were
+  revoked. Physical hardware compatibility remains an M5 pilot check.
+- Visual ledger: cream/sky panel, forest serif headings, clay action hierarchy,
+  open routine/store bands, person/quantity metadata and separated completed
+  sections follow the concepts. Existing horizontal shell/icons/fonts remain;
+  read-only previews omit/disable writes, Any store means unassigned, and exact
+  original creator/picker/unknown-time metadata adds readable detail. Long
+  quantities wrap below titles instead of narrow columns. Charts have accessible
+  count/date descriptions and independent list/chart filters. Lead inspected
+  concept/native pairs and saved-personal result; browser assertions cover
+  overflow/errors and full copy reachability.
+- Full formatting/vet/SQLite/PostgreSQL/integration/build/Compose checks pass.
+  Independent real-network80-vs80 timezone-update/Today-read test confirms one
+  household revision across all DB summaries. A >10000-row chore fixture proves
+  narrow routine/person/Household filters recover without false empty results.
+  Independent privacy/license audit found no private records/secrets or tracked
+  environment/database/cache/binary artifacts. Author remains the accepted
+  joe@gtno.net. M4 is complete; no rebuilt-container/physical runtime claim.

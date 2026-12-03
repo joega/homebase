@@ -1,0 +1,9 @@
+{{template "layout" .}}
+{{define "title"}}Chore history · Homebase{{end}}
+{{define "pageHead"}}<link rel="stylesheet" href="/chores.css">{{end}}
+{{define "content"}}{{with .History}}<div class="chores-flow">
+<header class="chores-heading"><div><h1>Chore history</h1><p>Retained completion credit{{if .Demo}} · Fictional demo{{end}}{{if .EntryKey}} · Selected chore{{end}}</p></div></header><nav class="chores-tabs" aria-label="Chores sections"><a href="{{.ListURL}}">Chores</a><a href="{{.ChartsURL}}">Contributions</a><a href="{{.BaseURL}}/history" aria-current="page">History</a></nav>{{with .Status}}<p class="notice" role="status">{{.}}</p>{{end}}
+<p class="chores-history-intro">These snapshots preserve the chore title, assignee and completer at completion, even after editing or removal. Reopening retracts credit for that cycle. Unknown historical details remain unknown.</p>
+<ol class="chores-history-list">{{range .Credits}}<li><div><h2>{{.Title}}</h2><p>Assigned to {{.Assignee}}</p></div><div><strong>Completed by {{.Person}}</strong><p><time>{{.Day}}</time> · {{.Time}}</p></div></li>{{else}}<li class="chores-empty"><div><h2>No retained credit yet</h2><p>Completed chores with known credit will appear here.</p></div></li>{{end}}</ol>{{if .NextURL}}<a class="chores-button chores-history-next" href="{{.NextURL}}">Older completions →</a>{{end}}
+<footer class="chores-footer">Dates are retained household calendar dates. Known completion times are shown in UTC.{{if .Demo}}<span>Fictional, read-only demo.</span>{{end}}</footer>
+</div>{{end}}{{end}}

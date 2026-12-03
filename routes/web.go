@@ -9,6 +9,7 @@ import (
 
 	"app/handlers/attribution"
 	calendarhttp "app/handlers/calendar"
+	choreshttp "app/handlers/chores"
 	"app/handlers/devices"
 	"app/handlers/foundation"
 	"app/handlers/home"
@@ -16,6 +17,7 @@ import (
 	"app/handlers/people"
 	"app/handlers/sessions"
 	"app/handlers/setup"
+	shoppinghttp "app/handlers/shopping"
 	sportshttp "app/handlers/sports"
 	"app/handlers/sportssettings"
 	weatherhttp "app/handlers/weather"
@@ -38,7 +40,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/weather/radar", weatherhttp.Radar).Middleware(middleware.ThrottlePerMinute(6).WithBucket("weather-radar"))
 		route.Get("/weather/radar/image", weatherhttp.RadarImage)
 		route.Get("/sports", sportshttp.Show)
+		route.Get("/shopping", shoppinghttp.Show)
 		route.Get("/calendar", calendarhttp.Show)
+		route.Get("/chores", choreshttp.Show)
+		route.Get("/chores/charts", choreshttp.Charts)
+		route.Get("/chores/history", choreshttp.History)
 		route.Get("/calendar/events/{event}", calendarhttp.Detail).Where("event", routing.Number)
 		route.Post("/calendar/preferences", calendarhttp.Preferences)
 		route.Post("/sports/load", sportshttp.Load).Middleware(middleware.ThrottlePerMinute(6).WithBucket("sports-demand"))
@@ -63,6 +69,30 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/settings/weather/disconnect", weathersettings.Disconnect)
 		route.Post("/weather/refresh", weatherhttp.Refresh).Middleware(middleware.ThrottlePerMinute(3).WithBucket("weather-refresh"))
 		route.Get("/settings/sports", sportssettings.Show)
+		route.Get("/shopping/create", shoppinghttp.Create)
+		route.Post("/shopping", shoppinghttp.Store).Middleware(middleware.ThrottlePerMinute(20).WithBucket("shopping-create"))
+		route.Get("/shopping/clear", shoppinghttp.ReviewClear)
+		route.Post("/shopping/clear", shoppinghttp.Clear)
+		route.Get("/shopping/stores", shoppinghttp.Stores)
+		route.Get("/shopping/stores/create", shoppinghttp.CreateStore)
+		route.Post("/shopping/stores", shoppinghttp.StoreCreate)
+		route.Get("/shopping/stores/{store}/edit", shoppinghttp.EditStore)
+		route.Patch("/shopping/stores/{store}", shoppinghttp.StoreUpdate)
+		route.Post("/shopping/stores/{store}/archive", shoppinghttp.ArchiveStore)
+		route.Get("/shopping/{item}/edit", shoppinghttp.Edit)
+		route.Patch("/shopping/{item}", shoppinghttp.Update)
+		route.Get("/shopping/{item}/remove", shoppinghttp.ConfirmRemove)
+		route.Post("/shopping/{item}/remove", shoppinghttp.Remove)
+		route.Post("/shopping/{item}/pickup", shoppinghttp.Pickup)
+		route.Get("/chores/create", choreshttp.Create)
+		route.Post("/chores", choreshttp.Store).Middleware(middleware.ThrottlePerMinute(20).WithBucket("chores-create"))
+		route.Get("/chores/settings", choreshttp.Settings)
+		route.Post("/chores/settings", choreshttp.SaveSettings)
+		route.Get("/chores/{chore}/edit", choreshttp.Edit)
+		route.Patch("/chores/{chore}", choreshttp.Update)
+		route.Get("/chores/{chore}/remove", choreshttp.ConfirmRemove)
+		route.Post("/chores/{chore}/remove", choreshttp.Remove)
+		route.Post("/chores/{chore}/complete", choreshttp.Complete)
 		route.Get("/calendar/events/create", calendarhttp.Create)
 		route.Post("/calendar/events", calendarhttp.Store).Middleware(middleware.ThrottlePerMinute(20).WithBucket("calendar-create"))
 		route.Get("/calendar/events/{event}/edit", calendarhttp.Edit)
@@ -88,7 +118,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/preview/weather/units", weatherhttp.PreviewUnits)
 		route.Post("/preview/weather/radar", weatherhttp.PreviewRadar)
 		route.Get("/preview/weather/radar/image", weatherhttp.PreviewRadarImage)
+		route.Get("/preview/shopping", shoppinghttp.Preview)
 		route.Get("/preview/sports", sportshttp.Preview)
+		route.Get("/preview/chores", choreshttp.Preview)
+		route.Get("/preview/chores/charts", choreshttp.PreviewCharts)
+		route.Get("/preview/chores/history", choreshttp.PreviewHistory)
 		route.Get("/preview/calendar", calendarhttp.Preview)
 		route.Get("/preview/calendar/events/{event}", calendarhttp.PreviewDetail)
 		route.Post("/preview/calendar/preferences", calendarhttp.PreviewPreferences)

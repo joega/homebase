@@ -36,11 +36,11 @@ type Group struct {
 	Pending, Picked []Item
 }
 type Board struct {
-	Scope, ScopeName          string
-	HouseholdVersion          int64
-	ReadAt                    time.Time
-	Groups                    []Group
-	Stores                    []models.ShoppingStore
-	PendingCount, PickedCount int
-	Captured                  []ItemVersion
+	Scope, ScopeName, Timezone string
+	HouseholdVersion           int64
+	ReadAt                     time.Time
+	Groups                     []Group
+	Stores                     []models.ShoppingStore
+	PendingCount, PickedCount  int
+	Captured                   []ItemVersion
 }

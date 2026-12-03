@@ -73,7 +73,7 @@ func Read(ctx context.Context, scope string) (Board, error) {
 		if e != nil {
 			return e
 		}
-		out = Board{Scope: scope, ScopeName: "All stores", HouseholdVersion: h.Version, ReadAt: date.Now(ctx), Stores: all, Groups: []Group{}, Captured: []ItemVersion{}}
+		out = Board{Timezone: h.Timezone, Scope: scope, ScopeName: "All stores", HouseholdVersion: h.Version, ReadAt: date.Now(ctx), Stores: all, Groups: []Group{}, Captured: []ItemVersion{}}
 		if s.kind == "none" {
 			out.ScopeName = "Any store"
 		}

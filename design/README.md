@@ -278,3 +278,19 @@ container-rebuild evidence remain later pilot work.
 
 Final screenshots and disposable fixtures stay outside Git. The concept is a
 reference only, never actual household data or a runtime UI bitmap.
+
+## Calendar, Chores and Shopping concepts
+
+`calendar-concept-v1.png` (1528×1029), `chores-concept-v1.png` (1528×1029) and
+`shopping-concept-v1.png` (1532×1027) were generated with Image Gen for this app.
+They extend the accepted cream paper/sky, Lora/Inter and forest/clay direction
+into one desktop screen per module, using only fictional Alex/Jamie/Household
+records and stores. Calendar/Shopping references use the prior generated app
+concept, not household screenshots. An initial multi-panel Chores draft was
+rejected; only the single horizontal-navigation concept is retained.
+
+Implementation keeps the established shell/icons/fonts and readable native HTML
+controls. Preview mutations are disabled or omitted, Any store consistently
+means unassigned, and actual creator/picker/unknown-time metadata is explicit.
+Phone/frame layouts and scrollable dense calendars/charts extend the desktop
+concepts. Runtime evidence screenshots remain outside Git.

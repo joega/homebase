@@ -153,30 +153,32 @@ type Summaries struct {
 // Page is the Today read model. Unavailable source payloads are omitted here,
 // rather than sent to the browser and hidden using presentation rules.
 type Page struct {
-	AsOfMillis     int64
-	Alerts         AlertSummary
-	Name           string
-	Date           string
-	Time           string
-	Timezone       string
-	Demo           bool
-	Scenario       string
-	Weather        Weather
-	WeatherStatus  Status
-	AgendaStatus   Status
-	AgendaSnapshot Snapshot
-	AgendaMore     int
-	ChoresStatus   Status
-	ShoppingStatus Status
-	SportsStatus   Status
-	Events         []Event
-	Chores         []Group
-	Shopping       []Group
-	Games          []Game
-	SportsFeeds    []SportsFeed
-	SportsMessage  string
-	DueCount       int
-	NeededCount    int
+	AsOfMillis       int64
+	Alerts           AlertSummary
+	Name             string
+	Date             string
+	Time             string
+	Timezone         string
+	Demo             bool
+	Scenario         string
+	Weather          Weather
+	WeatherStatus    Status
+	AgendaStatus     Status
+	AgendaSnapshot   Snapshot
+	AgendaMore       int
+	ChoresSnapshot   Snapshot
+	ShoppingSnapshot Snapshot
+	ChoresStatus     Status
+	ShoppingStatus   Status
+	SportsStatus     Status
+	Events           []Event
+	Chores           []Group
+	Shopping         []Group
+	Games            []Game
+	SportsFeeds      []SportsFeed
+	SportsMessage    string
+	DueCount         int
+	NeededCount      int
 }
 
 func Compose(name, timezone string, now time.Time, summaries Summaries) (Page, error) {
@@ -199,6 +201,8 @@ func Compose(name, timezone string, now time.Time, summaries Summaries) (Page, e
 		SportsStatus:   Assess(summaries.SportsSnapshot, now, zone),
 	}
 	page.Alerts.Items = slices.Clone(summaries.Alerts.Items)
+	page.ChoresSnapshot = summaries.ChoresSnapshot
+	page.ShoppingSnapshot = summaries.ShoppingSnapshot
 	page.AgendaSnapshot = summaries.AgendaSnapshot
 	page.AgendaMore = summaries.AgendaMore
 	page.SportsFeeds = slices.Clone(summaries.SportsFeeds)

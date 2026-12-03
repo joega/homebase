@@ -24,8 +24,8 @@ shared displays can receive ordinary household capabilities without admin rights
 | 1 Household shell | First-run household/admin setup, accounts/roles, people, device approval/preferences, responsive navigation and Today fixture layout | Complete |
 | 2 Weather | Shared validated ten-day forecasts, site-inspired browser UI, independent official alerts/AQ, observed US radar, Today summary | Complete — verification in `002-weather.md` |
 | 3 Sports | Following, eight leagues, scores, supported standings, game details, schedules, Today summary | Complete — verification in `003-sports.md` |
-| 4 Household tools | Calendar/recurrence, chores/history/charts, shopping/stores and integrated Today summaries | In progress — Calendar complete; Chores/Shopping active in `004-household-tools.md` |
-| 5 Migration and pilot | Dry-run importer, reconciliation, restore rehearsal, home-server deployment, physical-device pilot | Planned |
+| 4 Household tools | Calendar/recurrence, chores/history/charts, shopping/stores and integrated Today summaries | Complete — verification in `004-household-tools.md` |
+| 5 Migration and pilot | Dry-run importer, reconciliation, restore rehearsal, home-server deployment, physical-device pilot | In progress — synthetic tooling in `005-migration-pilot.md`; actual access/physical evidence later |
 | 6 Cutover | Final backup/import, verified data, device homepage changes and recovery procedure | Planned |
 
 ## First-release detail
@@ -211,3 +211,11 @@ editing, explicit browser preferences and expiring Today agenda pass SQLite,
 PostgreSQL, independent-pool integration, browser and review checks. Chores and
 Shopping backend checkpoints are verified; their UI/Today integration follows.
 Detailed acceptance and visual evidence are in `004-household-tools.md`.
+
+M4 is complete: Calendar, Chores/contributions/retained history, Shopping/stores
+and independently expiring Today summaries pass full database/integration/browser
+checks and review. Concurrent household timezone updates cannot mix Today dates;
+capacity failures remain scoped, and narrow chore filters recover. Actual saved
+device layouts and no-JavaScript controls pass. M5 now owns importer/reconciliation,
+private backup/restore rehearsal and isolated pilot preparation; actual household
+source/access/physical-device/cutover evidence remains required.

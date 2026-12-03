@@ -134,7 +134,7 @@ func ChartRead(ctx context.Context, filter ChartFilter) (Chart, error) {
 					continue
 				}
 			}
-			if !personMatches(filter.Person, c.PersonID) {
+			if !personMatches(filter.Person, c.PersonID) || filter.Person == "household" && c.PersonID == nil && c.PersonName != "Household" && c.PersonName != "Anyone" {
 				continue
 			}
 			d, e := time.Parse("2006-01-02", c.Day)
@@ -153,7 +153,9 @@ func ChartRead(ctx context.Context, filter ChartFilter) (Chart, error) {
 			if c.PersonID != nil {
 				key = strconv.FormatInt(*c.PersonID, 10)
 				name = persons[*c.PersonID].Name
-			} else if c.PersonName != "" && c.PersonName != "Household" && c.PersonName != "Anyone" {
+			} else if c.PersonName == "" {
+				key, name = "unknown", "Unknown historical attribution"
+			} else if c.PersonName != "Household" && c.PersonName != "Anyone" {
 				// A historical name with no identity must stay unattributed.
 				key, name = "unknown:"+c.PersonName, c.PersonName+" (unknown person)"
 			}

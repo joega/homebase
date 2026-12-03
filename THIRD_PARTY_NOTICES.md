@@ -70,3 +70,11 @@ adapt Home HQ source/tests, Copyright (c) 2026 Joe Gaetano, under MIT. Full
 notices are retained in `recurrence/LICENSE` and `calendar/LICENSE`. Fixtures are
 synthetic; no household databases, legacy runtime caches or private photos were
 copied. Unknown historical attribution remains unknown.
+
+## Chores and shopping
+
+Chore due/completion/retained-credit/chart behavior and Shopping store/pickup/
+scoped-clear contracts adapt Home HQ source/tests, Copyright (c) 2026 Joe Gaetano,
+under MIT. Full notices are retained in `chores/LICENSE` and `shopping/LICENSE`.
+All committed household records, names and history fixtures are synthetic. No
+actual household database, photo, credential or runtime cache was copied.

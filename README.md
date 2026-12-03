@@ -275,3 +275,10 @@ The [roadmap](docs/roadmap.md) records scope and milestones; the
 [sports plan](docs/plans/003-sports.md) record implementation and verification.
 Adapted assets and starter code retain their
 [third-party notices](THIRD_PARTY_NOTICES.md).
+
+Calendar, Chores/contributions/history and Shopping/stores are now available to
+household accounts, with read-only access on approved devices. Native forms use
+explicit saves and retain conflicting drafts. Today reads database summaries
+without starting background provider work; saved household facts expire locally.
+See `docs/plans/004-household-tools.md` for acceptance evidence. M5 migration and
+pilot tooling is in progress; no actual household migration/cutover is claimed.

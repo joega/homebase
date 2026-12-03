@@ -101,7 +101,27 @@ func Read(ctx context.Context, filter Filter) (Board, error) {
 				out.People = append(out.People, p)
 			}
 		}
-		rows, e := model.Query[models.Chore]().WhereEq("household_id", int64(1)).WhereNull("deleted_at").OrderBy("id").Limit(10001).Get(ctx)
+		query := model.Query[models.Chore]().WhereEq("household_id", int64(1)).WhereNull("deleted_at")
+		if filter.Routine != "all" {
+			query = query.WhereEq("routine", filter.Routine)
+		}
+		if filter.Person == "household" {
+			excluded := []int64{}
+			for _, p := range members {
+				if !p.ChoreEligible {
+					excluded = append(excluded, p.ID)
+				}
+			}
+			query = query.WhereGroup(func(q *model.Builder[models.Chore]) *model.Builder[models.Chore] {
+				return q.WhereNull("person_id").OrWhereGroup(func(other *model.Builder[models.Chore]) *model.Builder[models.Chore] {
+					return other.WhereIn("person_id", excluded)
+				})
+			})
+		} else if filter.Person != "all" {
+			id, _ := strconv.ParseInt(filter.Person, 10, 64)
+			query = query.WhereEq("person_id", id)
+		}
+		rows, e := query.OrderBy("id").Limit(10001).Get(ctx)
 		if e != nil {
 			return e
 		}

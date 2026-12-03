@@ -460,3 +460,29 @@ func TestChoreChartCapacityRequiresSmallerPeriodWithoutTruncation(t *testing.T) 
 		t.Fatal("smaller period did not recover exact retained count", month, e)
 	}
 }
+
+func TestChoreChartsDoNotAssignBlankHistoricalAttributionToHousehold(t *testing.T) {
+	c, admin, _ := calendarDomainFixture(t)
+	ctx := c.ActingAs(&admin).Context()
+	for _, name := range []string{"", "Household", "Legacy mystery"} {
+		credit := models.ChoreCredit{EntryKey: chores.NewKey(), Cycle: "once", Day: "2026-12-02", Title: "Retained task", PersonName: name}
+		if e := model.Create(ctx, &credit); e != nil {
+			t.Fatal(e)
+		}
+	}
+	chart, e := chores.ChartRead(ctx, chores.ChartFilter{Period: "day", Date: "2026-12-02"})
+	if e != nil {
+		t.Fatal(e)
+	}
+	counts := map[string]int{}
+	for _, p := range chart.People {
+		counts[p.Name] = p.Count
+	}
+	if chart.Total != 3 || chart.Helpers != 0 || counts["Unknown historical attribution"] != 1 || counts["Household"] != 1 || counts["Legacy mystery (unknown person)"] != 1 {
+		t.Fatal("historical unknown credit gained household identity", chart)
+	}
+	shared, e := chores.ChartRead(ctx, chores.ChartFilter{Period: "day", Date: "2026-12-02", Person: "household"})
+	if e != nil || shared.Total != 1 {
+		t.Fatal("Household filter included unknown credit", shared, e)
+	}
+}
