@@ -156,3 +156,34 @@ Continue independent useful work until those inputs are necessary.
   acquisition on the strict source fixture and feeds its standalone/hash receipt
   into the pinned Go inspector/import plan, preserving the original source and
   deferred inventory.
+
+## Manual evaluation and local account recovery — 2026-12-03
+
+The user deferred actual data migration/cutover and is testing the current server
+manually. Actual-source/server/cutover requests remain deferred until resumed.
+A forgotten existing account password needs local recovery, without creating a
+replacement account or changing household records.
+
+`homebase:user-password` now prompts for email and hidden exact new password plus
+confirmation, validates the existing account policy, replaces only its hash and
+remember token, and invalidates old account sessions on their next request.
+The pinned framework's Secret prompt trims spaces, so account creation/recovery
+use a small raw hidden terminal reader. A real PTY/GoCLI/PostgreSQL regression
+proves whitespace preservation and no echoed password; simulated inputs also
+check confirmation and output redaction.
+
+A focused auth-user provider adds hash CAS so an in-flight login bcrypt upgrade
+cannot overwrite a concurrent recovery. Feature checks cover actual login/reset
+interleaving, unchanged role/profile/identity, validation/unknown account, exact
+Unicode/byte boundaries, cancellation and transactional failure redaction. Real
+HTTP sessions across independent PostgreSQL apps test old-session revocation,
+old-password denial, new login and a concurrent explicit profile link. Actual
+account email/new password will be entered privately by the user in the host
+terminal; no household database or real password was inspected or reset here.
+
+Recovery verification passes full `make check` (including33 operator tests),
+PostgreSQL feature/integration suites and binary build. The terminal test runs
+the built command on a real PTY with a disposable PostgreSQL account; it asserts
+no secret echo and exact leading/trailing spaces. The Docker image must be
+rebuilt/recreated before running the recovery command against the user's own
+account. No schema change, data import or actual password reset was performed.

@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/db/sqlite"
 	"go.laravel.com/web"
 
+	"app/accounts"
 	"app/attribution"
 	"app/commands"
 	"app/database/migrations"
@@ -32,9 +33,10 @@ func Options() laravel.Options {
 		},
 		Services:   laravel.BuildServices(services.New),
 		Views:      resources.Views,
+		Users:      []laravel.UserProvider{laravel.Users[models.User](accounts.AuthUsers{})},
 		Drivers:    []db.Driver{postgres.Driver, sqlite.Driver},
 		Migrations: migrations.All,
-		Commands:   append(commands.All, &commands.CreateUser{}, &commands.LegacyInspect{}, &commands.LegacyImport{}, &commands.LegacyVerify{}, &commands.CreateUserLink{}),
+		Commands:   append(commands.All, &commands.CreateUser{}, &commands.ResetUserPassword{}, &commands.LegacyInspect{}, &commands.LegacyImport{}, &commands.LegacyVerify{}, &commands.CreateUserLink{}),
 		Schedule:   commands.Schedule,
 		Jobs:       jobs.All,
 	}

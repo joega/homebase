@@ -105,7 +105,7 @@ func TestCreateAccountDuplicateEmailPreservesExistingAccount(t *testing.T) {
 
 func TestCreateAccountCommandUsesHiddenPasswordPrompt(t *testing.T) {
 	client := tests.New(t)
-	password := "command test password"
+	password := "  command test password  "
 	client.Command("homebase:user",
 		laraveltest.Answer("Name", "Command Person"),
 		laraveltest.Answer("Email", "Command@Example.com"),
@@ -115,7 +115,7 @@ func TestCreateAccountCommandUsesHiddenPasswordPrompt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !hash.Check(password, stored.Password) {
+	if !hash.Check(password, stored.Password) || hash.Check(strings.TrimSpace(password), stored.Password) {
 		t.Fatal("command did not persist the supplied password hash")
 	}
 	if stored.Role != models.RoleMember {

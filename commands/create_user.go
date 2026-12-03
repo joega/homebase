@@ -31,7 +31,7 @@ func (command *CreateUser) Run(ctx context.Context, c *console.Console) error {
 	if err != nil {
 		return err
 	}
-	password, err := c.Secret(ctx, "Password", console.Required())
+	password, err := passwordPrompt(ctx, c, "Password")
 	if err != nil {
 		return err
 	}

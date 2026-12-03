@@ -228,3 +228,8 @@ and M6 cutover/recovery procedure are prepared. Actual container smoke needs
 Docker-capable host access; real source/timezone, target/account policy, home
 server/private endpoint, physical-device pilot and final freeze/switch remain
 critical operational inputs. M5/M6 are not marked complete from tooling alone.
+
+- 2026-12-03: User deferred actual migration/cutover in favor of manual server
+  evaluation. Added hidden local account password recovery and login-rehash CAS,
+  preserving account roles/profile links and household records. Operational
+  source/server/cutover inputs remain deferred until the user resumes that work.

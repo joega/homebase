@@ -257,6 +257,26 @@ The Go binary embeds templates and time-zone data; static assets accompany it.
 Docker image tags and the full container lifecycle require runtime verification
 as recorded in the active plan.
 
+## Forgotten local account password
+
+Reset an existing account from your local terminal. The command asks for the
+account email, a new password and its confirmation. Password entry stays hidden,
+preserves spaces exactly and uses the same 12-character/72-byte policy as account
+creation. It keeps household records, the account role and profile link intact.
+Existing account sessions must sign in again.
+
+For the Docker stack, update the web service with the recovery/authentication
+safeguards, then run a one-off command against the same database:
+
+```sh
+docker compose up -d --build web
+docker compose run --rm --no-deps web homebase:user-password
+```
+
+For a host-run server using this checkout's environment, run
+`go run . homebase:user-password`. The reset is privileged local maintenance;
+there is no unauthenticated web reset endpoint or password command-line flag.
+
 ## Sources and scope
 
 - `../home-dashboard`: household workflows, recurrence/history rules and migration reference.
