@@ -1,4 +1,4 @@
-# Milestone 5 migration and pilot — preparation
+# Milestone 5 migration and pilot
 
 Continue after verified M4 domain slices. User authorized the remaining roadmap;
 complete synthetic importer/recovery/pilot tooling before requesting critical
@@ -51,15 +51,15 @@ Browser-local state/cookies are outside SQLite and grant no Homebase authority.
 
 ## Import/recovery acceptance
 
-- [ ] Explicit source namespace, immutable snapshot hash/schema fingerprint,
+- [x] Explicit source namespace, immutable snapshot hash/schema fingerprint,
   validation before writes, private counts/relationship/BLOB/credit evidence.
-- [ ] Supported current/older synthetic schemas; unsupported variants unchanged.
-- [ ] Transactional first-release records/provenance/receipt; full rollback on
+- [x] Supported current/older synthetic schemas; unsupported variants unchanged.
+- [x] Transactional first-release records/provenance/receipt; full rollback on
   malformed relationships/timestamps. Empty-target preconditions prevent merges.
-- [ ] Same successful snapshot is a no-op; a changed snapshot requires explicit
+- [x] Same successful snapshot is a no-op; a changed snapshot requires explicit
   reconciliation and cannot overwrite target edits silently.
-- [ ] Reused IDs/orphan history/unknown attribution/uncredited done regressions.
-- [ ] Recurrence, archived assignments, photo hashes, preferences/settings policy.
+- [x] Reused IDs/orphan history/unknown attribution/uncredited done regressions.
+- [x] Recurrence, archived assignments, photo hashes, preferences/settings policy.
 - [x] PostgreSQL dump/restore into a fresh scratch DB, authentication/read/write
   verification and next-ID sequence evidence; no production provider activity.
 - [x] Recovery manifest with app/schema/image identity, protected environment/key
@@ -106,3 +106,28 @@ Continue independent useful work until those inputs are necessary.
   binary/schema/image identity, input/output separation, restrictive permissions,
   redacted failures and guarded atomic output. The manifest records artifacts;
   it never declares actual recovery proven without a restore rehearsal.
+
+- Transactional import/reconciliation CLI is verified: `homebase:legacy-inspect`,
+  `homebase:legacy-import` (dry-run by default, explicit `--apply`) and
+  `homebase:legacy-verify`. Namespace/snapshot/schema/normalized-plan identity
+  protects replay; same identity is a no-op preserving newer target writes.
+  Changed source/options or corrupted receipt metadata requires reconciliation.
+  Empty household targets may retain unlinked accounts; profiles never become
+  accounts or get linked by name.
+- Nine feature groups pass SQLite/PostgreSQL; four independent-pool PostgreSQL
+  groups cover concurrent same/different namespace imports, late-trigger full
+  row rollback with redacted errors and native sequence continuity after all
+  explicit source IDs. Pristine/current/older Verify, byte/credit/data/provenance
+  drift and console redaction pass. Normalized equivalence ignores generated
+  bookkeeping while the actual target hash records full saved identities.
+- Review fixes handle JSON-tagged bookkeeping/archive fields, exact receipt
+  identity, SQLite's nil representation of existing zero-byte NOT NULL BLOBs,
+  structural clocks on DST-gap anchors and exhausted maximum sequence IDs.
+  Unknown schema object names are excluded from diagnostics. Exact source
+  timestamp strings remain private even when DB columns use microseconds.
+- Full formatting/vet/SQLite/PostgreSQL/integration/build/Compose checks pass.
+  Actual container smoke is blocked before build: the app process cannot access
+  the local Docker socket even with available escalation. Standalone pilot
+  configuration validates; sixteen fake-Docker guard tests pass. No build/up
+  or resource mutation ran, and no rebuilt-container acceptance is claimed.
+  Run the concrete isolated smoke from a Docker-capable host terminal.

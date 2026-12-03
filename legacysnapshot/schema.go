@@ -104,6 +104,26 @@ func deferred() map[string]specification {
 }
 func quote(name string) string { return `"` + strings.ReplaceAll(name, `"`, `""`) + `"` }
 func schemaError(table, col string) error {
+	// Unknown schema object names can themselves contain private strings.
+	// Include diagnostics only from the fixed supported identifier vocabulary.
+	known := core(VariantCurrent)
+	for name, spec := range deferred() {
+		known[name] = spec
+	}
+	known["sqlite_sequence"] = specification{columns: cols("name:TEXT seq:INTEGER")}
+	spec, ok := known[table]
+	if !ok {
+		return ErrSchema
+	}
+	if col != "" {
+		safe := false
+		for _, candidate := range spec.columns {
+			safe = safe || candidate.Name == col
+		}
+		if !safe {
+			col = ""
+		}
+	}
 	if col != "" {
 		return fmt.Errorf("%w: table %s column %s", ErrSchema, table, col)
 	}

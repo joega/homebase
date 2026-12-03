@@ -83,5 +83,7 @@ actual household database, photo, credential or runtime cache was copied.
 
 Exact supported source schemas and synthetic snapshot fixtures adapt Home HQ
 source/tests under MIT, Copyright (c) 2026 Joe Gaetano. The complete notice is
-retained in `legacysnapshot/LICENSE`. Inspection/read tooling does not run legacy
+retained in `legacysnapshot/LICENSE`, `legacyimport/LICENSE` and
+`internal/legacyfixture/LICENSE`. Import planning and synthetic reconciliation
+fixtures retain the same original notice. Inspection/read tooling does not run legacy
 startup or copy any actual household data into the repository.
