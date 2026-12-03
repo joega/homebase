@@ -11,4 +11,5 @@ var All = []db.Migration{
 	{Name: "2026_12_02_000002_create_devices", Run: createDevices},
 	{Name: "2026_12_02_000003_create_weather", Run: createWeather},
 	{Name: "2026_12_02_000004_create_sports", Run: createSports},
+	{Name: "2026_12_02_000005_create_calendar", Run: createCalendar},
 }

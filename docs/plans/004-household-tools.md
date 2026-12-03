@@ -1,0 +1,95 @@
+# Milestone 4 household tools
+
+## Outcome and execution
+
+Deliver Calendar, Chores and Shopping with real Today summaries, preserving
+legacy household semantics. Keep each slice runnable, tested and committed.
+User authorized autonomous progress through the remaining roadmap; routine
+choices use established contracts. Pause only for critical decisions or a step
+requiring the user's access/physical check. M5 migration/pilot and M6 cutover
+follow verified M4 slices; actual household cutover requires concrete evidence.
+
+1. **M4a Calendar — active:** event CRUD, four legacy views, recurrence,
+   attribution, concurrency, Today and browser preferences.
+2. **M4b Chores:** routines, recurrence/due state, idempotent cycle completion,
+   reopen, retained credits/history, eligibility and charts.
+3. **M4c Shopping:** quantities, stores, picked-up attribution, idempotence and
+   snapshot-scoped clearing. Finish integrated Today and M4 acceptance.
+
+## Calendar contracts
+
+- Reference only `../home-dashboard` source/tests. No actual database, runtime
+  cache or credentials; never call legacy `dashboard.Open`. Retain MIT notice.
+- Day, 3-day, rolling week from selected date, Monday-first 42-cell month. Day
+  shares one household timeline. Overflow always links to a complete date agenda.
+- Events retain title1–120, local date, optional same-day start/end, location≤160,
+  Household/person assignment and recurrence. Blank times mean all-day. No new
+  multiday events, per-occurrence exceptions, external sync or iCal/export.
+- One-time recurrence is empty; daily/weekdays/weekly/custom/monthly/yearly retain
+  interval1–99, Sundaybit0 weekday mask, Monday-anchored custom weeks, inclusive
+  until, original-anchor month/leap-day clamping and no materialized duplicates.
+- Match UTC calendar dates, then resolve household-local wall times. Invalid
+  DST start/explicitend occurrences are skipped. Folds retain Go parser's single
+  occurrence selection. A blank end stays blank; its effective wall end is
+  start+60minutes. Across a gap, the event ends at the first valid local minute
+  after that target, matching legacy Today wall-minute behavior.
+- Signed-in accounts may create/edit/remove household events; approved devices
+  read. Person selection never grants write authority. Assignment, authenticated
+  account and current attribution are separate. Retain creator snapshots and
+  unknown legacy attribution. Archived existing assignment may stay; no new
+  assignment to archived people. Stale actor forms require review.
+- Immutable128-bit entry keys, replay-safe creates and row-version CAS edits/
+  removals. Recurring changes affect the entire series. Retained conflicts never
+  silently overwrite or retry. Household-version checks prevent stale form time
+  interpretation after a timezone change. Soft removal hides the series while
+  retaining identity/activity for reconciliation.
+- Browser default calendar mode is an explicit-submit encrypted cookie; browsing
+  never mutates a person's preference or shared records. No timed form refresh.
+- Today reads current household-date occurrences and retains all-day/unfinished
+  timed events only. Local expiry retires ended events and old confirmed-empty
+  claims without fetching or replacing forms. Internal timestamps mean read-as-of,
+  not provider observation. Calendar remains DB-owned, without provider jobs.
+
+## Chore/shopping contracts from source audit
+
+- Chore credit identity is `(entry_key,cycle)`; cycle is `once` or local date.
+  Completer is separate from assignee. Repeated completion retains first credit;
+  reopen retracts exactly that cycle. Other credit survives rename/reassignment/
+  schedule changes/removal. Unknown historical completion never gains invented
+  credit, actor or timestamps. Charts use retained credits, never activity logs.
+- Eligibility is independent of person archival: excluded assignments display as
+  Household without rewriting data, credit is retained but excluded from charts
+  until re-enabled. Day/month/year charts preserve local dates/DST, independent
+  list/chart filters, helpers, period best runs and reference badge thresholds.
+- Shopping quantities remain free text≤80; manual duplicate titles are allowed.
+  Stores are stable, case-insensitively unique (including archived), renameable,
+  archiveable/restorable. Existing archived assignments can remain.
+- Pick-up/reopen is idempotent, retains first actual actor and never earns chore
+  credit. Invalid store scope never broadens to All. Clear uses explicit submitted
+  scope plus captured IDs/versions, preserving pending/other/concurrently changed
+  items. Creator and picked-up attribution remain separate.
+
+## Acceptance
+
+- [ ] M4a domain/recurrence/identity/attribution/CAS and timezone races.
+- [ ] M4a four rendered views, forms/details, Today, preferences and browser QA.
+- [ ] M4b due/completion/reopen/retained-history/eligibility/chart behavior.
+- [ ] M4c shopping/stores/idempotence/snapshot-scoped clearing.
+- [ ] Integrated Today and permissions across accounts/devices/people.
+- [ ] Full SQLite/PostgreSQL, real HTTP/concurrency/forward migration, vet/build/
+  Compose, native/desktop/phone/frame/saved-layout browser checks and review.
+- [ ] Public-source privacy audit, small verified commits and documentation.
+
+## Progress
+
+- 2026-12-02: Read roadmap/M3 completion and pinned framework guides. Source-only
+  calendar/recurrence and chore/shopping audits completed. Lead establishes
+  schema/domain contracts and owns integration; pure recurrence has bounded
+  independent implementation. No household runtime data was inspected.
+
+- Calendar backend slice verified: pure recurrence fixtures, account/actor/
+  assignment boundaries, stable replay-safe creates, whole-series CAS/removal,
+  timezone races, unknown original metadata and forward M3 migration pass on
+  SQLite/PostgreSQL, including independent database pools. Original creation
+  time is nullable and distinct from target row bookkeeping; activity time can
+  remain unknown on import. Browser/Today acceptance remains in progress.

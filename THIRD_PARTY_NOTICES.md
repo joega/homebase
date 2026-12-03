@@ -62,3 +62,11 @@ provider data and trademarks are not relicensed by the application's MIT license
 Public sample fixtures under `sports/testdata` exercise parser contracts and
 contain no household data. Sources: https://www.espn.com/,
 https://www.nhl.com/ and https://www.mlb.com/.
+
+## Household recurrence and calendar
+
+The pure recurrence rules, local wall-time behavior and Calendar view contracts
+adapt Home HQ source/tests, Copyright (c) 2026 Joe Gaetano, under MIT. Full
+notices are retained in `recurrence/LICENSE` and `calendar/LICENSE`. Fixtures are
+synthetic; no household databases, legacy runtime caches or private photos were
+copied. Unknown historical attribution remains unknown.
