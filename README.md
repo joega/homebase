@@ -20,7 +20,8 @@ The diagnostic `/foundation` page remains available only in `local` and
 
 ## Development setup
 
-Requires Go 1.27+ and Docker Compose for local PostgreSQL. Laravel Go is pinned
+Requires Go 1.27+, Python 3 for operator-tool checks, and Docker Compose for local
+PostgreSQL. `make check` includes the synthetic `make test-ops` suite. Laravel Go is pinned
 to `go.laravel.com v0.1.0`. No Node build is required for this foundation.
 
 ```sh
@@ -281,3 +282,19 @@ explicit saves and retain conflicting drafts. Today reads database summaries
 without starting background provider work; saved household facts expire locally.
 See `docs/plans/004-household-tools.md` for acceptance evidence. M5 migration and
 pilot tooling is in progress; no actual household migration/cutover is claimed.
+
+## Migration and recovery
+
+The [private migration workflow](docs/migration.md) covers guarded source
+inspection, default dry-run, transactional import and read-only reconciliation.
+Use [frozen-source acquisition](docs/legacy-snapshot.md) instead of the mutating
+legacy backup command. Keep snapshots, photos, settings, reports and complete
+environment/key backups private. Imported profiles never become accounts or
+device grants; active provider settings need explicit identity review.
+
+The [recovery runbook](docs/recovery.md) includes a verified PostgreSQL
+dump/restore rehearsal and protected artifact manifest helper. The
+[isolated local pilot](docs/pilot.md) has its own credentials, storage, image
+and loopback port. Its configuration/guard tests pass; actual container smoke
+is blocked by this app's Docker socket access. Real source/server/device work
+and the final [cutover](docs/cutover.md) remain operational acceptance.

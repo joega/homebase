@@ -131,3 +131,15 @@ Continue independent useful work until those inputs are necessary.
   configuration validates; sixteen fake-Docker guard tests pass. No build/up
   or resource mutation ran, and no rebuilt-container acceptance is claimed.
   Run the concrete isolated smoke from a Docker-capable host terminal.
+
+- Frozen-source acquisition is implemented without opening original files with
+  SQLite. Ten synthetic checks pass, including committed rows present only in
+  WAL, copied hot-journal recovery, all original file hashes/identities unchanged,
+  exact BLOB/deferred data, unsafe/hardlinked/conflicting sidecars, replacement,
+  size limits and receipt-publication cleanup. Only owned private copies recover;
+  the original freeze remains an externally verified operator requirement.
+- Concrete operator guides now cover acquisition/import/reconciliation, recovery,
+  isolated pilot and M6 cutover. Actual source/timezone and home-server endpoint
+  have been requested as critical inputs. Source/account decisions, Docker-capable
+  host execution and physical-frame evidence remain necessary; software checks
+  do not substitute for them.

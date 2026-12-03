@@ -1,0 +1,74 @@
+# Standalone synthetic pilot. Do not merge this with the household Compose file.
+x-pilot-labels: &pilot-labels
+  io.homebase.pilot: "true"
+  io.homebase.pilot.project: ${PILOT_PROJECT:?Use scripts/pilot.py}
+  io.homebase.pilot.token: ${PILOT_TOKEN:?Use scripts/pilot.py}
+
+x-app: &app
+  image: ${PILOT_IMAGE:?Use scripts/pilot.py}
+  env_file: ${PILOT_ENV_FILE:?Use scripts/pilot.py}
+  labels: *pilot-labels
+  init: true
+  restart: "no"
+  stop_grace_period: 30s
+
+services:
+  db:
+    image: postgres:18
+    labels: *pilot-labels
+    environment:
+      POSTGRES_USER: homebase
+      POSTGRES_DB: homebase
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Use scripts/pilot.py}
+    volumes:
+      - pilot-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U homebase -d homebase"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    <<: *app
+    build:
+      context: ${PILOT_REPO:?Use scripts/pilot.py}
+      dockerfile: Dockerfile
+      labels: *pilot-labels
+    command: ["migrate", "--force"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    ports:
+      - target: 8000
+        published: "0"
+        host_ip: 127.0.0.1
+        protocol: tcp
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    command: ["queue:work"]
+    stop_grace_period: 90s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  scheduler:
+    <<: *app
+    command: ["schedule:work"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pilot-data:
+    labels: *pilot-labels
+
+networks:
+  default:
+    labels: *pilot-labels

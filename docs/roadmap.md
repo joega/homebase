@@ -26,7 +26,7 @@ shared displays can receive ordinary household capabilities without admin rights
 | 3 Sports | Following, eight leagues, scores, supported standings, game details, schedules, Today summary | Complete — verification in `003-sports.md` |
 | 4 Household tools | Calendar/recurrence, chores/history/charts, shopping/stores and integrated Today summaries | Complete — verification in `004-household-tools.md` |
 | 5 Migration and pilot | Dry-run importer, reconciliation, restore rehearsal, home-server deployment, physical-device pilot | In progress — synthetic tooling in `005-migration-pilot.md`; actual access/physical evidence later |
-| 6 Cutover | Final backup/import, verified data, device homepage changes and recovery procedure | Planned |
+| 6 Cutover | Final backup/import, verified data, device homepage changes and recovery procedure | Preparation ready — actual switch awaits M5 pilot and freeze/window evidence |
 
 ## First-release detail
 
@@ -219,3 +219,12 @@ capacity failures remain scoped, and narrow chore filters recover. Actual saved
 device layouts and no-JavaScript controls pass. M5 now owns importer/reconciliation,
 private backup/restore rehearsal and isolated pilot preparation; actual household
 source/access/physical-device/cutover evidence remains required.
+
+M5 software now includes guarded frozen-source acquisition, strict snapshot
+inspection/read, deterministic transactional import, private provenance and
+read-only reconciliation, plus actual synthetic PostgreSQL backup/restore. Full
+SQLite/PostgreSQL/integration/build checks pass. Isolated Compose/pilot guards
+and M6 cutover/recovery procedure are prepared. Actual container smoke needs
+Docker-capable host access; real source/timezone, target/account policy, home
+server/private endpoint, physical-device pilot and final freeze/switch remain
+critical operational inputs. M5/M6 are not marked complete from tooling alone.
