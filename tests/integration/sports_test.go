@@ -8,7 +8,6 @@ import (
 	"io"
 	"log/slog"
 	"reflect"
-	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -269,10 +268,9 @@ func TestSportsPostgresForwardMigrationPreservesM2IdentityAndWeather(t *testing.
 	options := bootstrap.Options()
 	prior := []db.Migration{}
 	for _, m := range options.Migrations {
-		if strings.Contains(m.Name, "create_sports") {
-			break
+		if m.Name < "2026_12_02_000004_create_sports" {
+			prior = append(prior, m)
 		}
-		prior = append(prior, m)
 	}
 	options.Migrations = prior
 	options.Env = config.NewEnv(vars)
@@ -288,8 +286,9 @@ func TestSportsPostgresForwardMigrationPreservesM2IdentityAndWeather(t *testing.
 	admin, e := accounts.CreateAdministrator(old.Context(ctx), "Retained sports admin", "sports-migration@example.invalid", householdPassword(t))
 	checked(t, "create retained M2 account", e)
 	actor := auth.WithUser(old.Context(ctx), &admin)
-	_, e = households.Setup(actor, households.SetupInput{Name: "Retained M2 home", Timezone: "America/New_York", CreateProfile: true})
+	_, e = households.Setup(actor, households.SetupInput{Name: "Retained M2 home", Timezone: "America/New_York"})
 	checked(t, "create retained M2 household", e)
+	beforePerson := migrationProfile(t, actor, admin)
 	w := weather.NewService(&integrationWeatherProvider{}, &integrationWeatherProvider{}, &integrationWeatherProvider{})
 	_, e = w.Configure(actor, 4930956, 0)
 	checked(t, "configure retained M2 weather", e)
@@ -305,7 +304,8 @@ func TestSportsPostgresForwardMigrationPreservesM2IdentityAndWeather(t *testing.
 	user, e := model.Find[models.User](upgraded.Context(ctx), admin.ID)
 	checked(t, "read account after sports migration", e)
 	afterFeed := integrationWeatherFeed(t, upgraded.Context(ctx), weather.ForecastFeed)
-	if !reflect.DeepEqual(user, beforeUser) || !reflect.DeepEqual(beforeFeed, afterFeed) {
+	afterPerson := migrationPerson(t, upgraded.Context(ctx), beforePerson.ID)
+	if !reflect.DeepEqual(beforePerson, afterPerson) || !reflect.DeepEqual(user, beforeUser) || !reflect.DeepEqual(beforeFeed, afterFeed) {
 		t.Fatal("sports migration changed existing authority, identity or weather snapshot")
 	}
 	loc, e := weather.CurrentLocation(upgraded.Context(ctx))

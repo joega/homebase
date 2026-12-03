@@ -71,7 +71,7 @@ follow verified M4 slices; actual household cutover requires concrete evidence.
 
 ## Acceptance
 
-- [ ] M4a domain/recurrence/identity/attribution/CAS and timezone races.
+- [x] M4a domain/recurrence/identity/attribution/CAS and timezone races.
 - [ ] M4a four rendered views, forms/details, Today, preferences and browser QA.
 - [ ] M4b due/completion/reopen/retained-history/eligibility/chart behavior.
 - [ ] M4c shopping/stores/idempotence/snapshot-scoped clearing.
@@ -93,3 +93,13 @@ follow verified M4 slices; actual household cutover requires concrete evidence.
   SQLite/PostgreSQL, including independent database pools. Original creation
   time is nullable and distinct from target row bookkeeping; activity time can
   remain unknown on import. Browser/Today acceptance remains in progress.
+
+- Chores backend verified on SQLite and dedicated PostgreSQL: due dates and
+  independent cycle versions, replay-safe creates/completion, stale forms, reopen,
+  retained credit after schedule/assignment/title/removal changes, unknown
+  imported completion, current completer versus original assignee, eligibility
+  batch rollback/races, local credit dates, chart periods/badges and bounded
+  capacity. Forward migration preserves Calendar and defaults existing people
+  eligible. Historical weather/sports migration fixtures now use their original
+  person columns, so they remain real old-schema upgrade checks. UI/Today and
+  browser integration are still pending for Chores.

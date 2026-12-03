@@ -22,7 +22,6 @@ import (
 	"app/devices"
 	"app/households"
 	"app/models"
-	"app/people"
 	"app/weather"
 )
 
@@ -280,7 +279,13 @@ func TestWeatherPostgresMigrationPreservesM1cAccountsPeopleAndDevices(t *testing
 	defer cancel()
 	vars := householdEnvironment(t, scratchDatabase(t, ctx))
 	options := bootstrap.Options()
-	options.Migrations = append([]db.Migration(nil), options.Migrations[:6]...)
+	prior := []db.Migration{}
+	for _, migration := range options.Migrations {
+		if migration.Name < "2026_12_02_000003_create_weather" {
+			prior = append(prior, migration)
+		}
+	}
+	options.Migrations = prior
 	options.Env = config.NewEnv(vars)
 	options.Logger = slog.New(slog.NewTextHandler(io.Discard, nil))
 	old, err := laravel.New(options)
@@ -294,18 +299,16 @@ func TestWeatherPostgresMigrationPreservesM1cAccountsPeopleAndDevices(t *testing
 	admin, err := accounts.CreateAdministrator(old.Context(ctx), "Retained administrator", "weather-migration@example.invalid", householdPassword(t))
 	checked(t, "create M1c account", err)
 	actor := auth.WithUser(old.Context(ctx), &admin)
-	_, err = households.Setup(actor, households.SetupInput{Name: "Retained home", Timezone: "America/New_York", CreateProfile: true})
-	checked(t, "create M1c household/person", err)
+	_, err = households.Setup(actor, households.SetupInput{Name: "Retained home", Timezone: "America/New_York"})
+	checked(t, "create M1c household", err)
+	migrationProfile(t, actor, admin)
 	beforeUser, err := model.Find[models.User](old.Context(ctx), admin.ID)
 	checked(t, "read M1c account link", err)
 	if beforeUser.PersonID == nil {
 		t.Fatal("fixture failed to link administrator person")
 	}
-	beforePerson, err := people.Find(actor, *beforeUser.PersonID)
-	checked(t, "read retained M1c person", err)
-	checked(t, "archive retained M1c person", people.Archive(actor, beforePerson.ID, beforePerson.Version))
-	beforePerson, err = people.Find(actor, beforePerson.ID)
-	checked(t, "read archived person", err)
+	beforePerson := migrationPerson(t, actor, *beforeUser.PersonID)
+	beforePerson = migrationArchivePerson(t, actor, beforePerson)
 	device, token, err := devices.Register(old.Context(ctx), "Retained frame")
 	checked(t, "register M1c device", err)
 	checked(t, "approve M1c device", devices.Approve(actor, device.ID, device.Version, device.PairingCode, true))
