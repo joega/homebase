@@ -235,6 +235,27 @@ GeoNames identity and review typed sports league/team identities before enabling
 following. A legacy ZIP/city label or bundled team slug alone is insufficient.
 No real provider configuration or credential is activated by import.
 
+## Deliberate account-to-person links
+
+After import and initial reconciliation, an operator may link a preprovisioned
+account to an active imported person through local maintenance. Read the exact
+account/person IDs from the private operator inventory; never match by display
+name or infer identity from an avatar. The explicit expected mapping protects
+against overwriting a concurrent link:
+
+```sh
+"$HOMEBASE_BINARY" homebase:user-link \
+  --account="$ACCOUNT_ID" --person="$PERSON_ID" \
+  --expected-person="$CURRENT_PERSON_ID"
+```
+
+Use `CURRENT_PERSON_ID=0` only for a currently unlinked account. `PERSON_ID=0`
+explicitly unlinks. Missing, malformed, stale, archived or already-linked target
+choices fail with fixed diagnostics. The operation preserves the account's role,
+password and identity; no HTTP/avatar capability performs it. Record the reviewed
+mapping in the private pilot evidence. Household profiles and account authority
+remain separate.
+
 ## Evidence and remaining operational steps
 
 Synthetic acceptance covers current, people-era and base-era schemas, unchanged

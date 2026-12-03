@@ -298,3 +298,8 @@ dump/restore rehearsal and protected artifact manifest helper. The
 and loopback port. Its configuration/guard tests pass; actual container smoke
 is blocked by this app's Docker socket access. Real source/server/device work
 and the final [cutover](docs/cutover.md) remain operational acceptance.
+
+After the reviewed import, `homebase:user-link --account=… --person=…
+--expected-person=…` explicitly links or unlinks an account and active household
+profile while preserving account authority. Every ID/current mapping must be
+provided; display names and avatar choices never perform account linking.

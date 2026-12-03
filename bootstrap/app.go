@@ -34,7 +34,7 @@ func Options() laravel.Options {
 		Views:      resources.Views,
 		Drivers:    []db.Driver{postgres.Driver, sqlite.Driver},
 		Migrations: migrations.All,
-		Commands:   append(commands.All, &commands.CreateUser{}),
+		Commands:   append(commands.All, &commands.CreateUser{}, &commands.LegacyInspect{}, &commands.LegacyImport{}, &commands.LegacyVerify{}, &commands.CreateUserLink{}),
 		Schedule:   commands.Schedule,
 		Jobs:       jobs.All,
 	}

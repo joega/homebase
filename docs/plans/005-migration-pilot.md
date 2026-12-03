@@ -143,3 +143,16 @@ Continue independent useful work until those inputs are necessary.
   have been requested as critical inputs. Source/account decisions, Docker-capable
   host execution and physical-frame evidence remain necessary; software checks
   do not substitute for them.
+
+- Local `homebase:user-link` makes later account/profile mapping explicit: exact
+  account/person IDs plus required expected-current mapping, active household
+  identity, unique ownership and row CAS. It preserves role, credentials and
+  all nonmapping account fields. No HTTP/avatar capability calls it. Six feature
+  groups pass SQLite/PostgreSQL; three independent-pool PostgreSQL races cover
+  shared-person ownership, competing expected intent and archival serialization.
+  Mutable command options are fresh per application in bootstrap.
+- `make check` now includes `make test-ops`: all33 synthetic Python acquisition/
+  manifest/pilot checks pass. An additional integration check runs actual Python
+  acquisition on the strict source fixture and feeds its standalone/hash receipt
+  into the pinned Go inspector/import plan, preserving the original source and
+  deferred inventory.

@@ -142,8 +142,9 @@ first-release rows, raw bytes/provenance and exact completion mapping integrity
 under one household revision. It returns only aggregate table differences and
 hashes, makes no repairs and does not erase new writes. Target timestamp
 bookkeeping/generated completion IDs are excluded from semantic equivalence;
-the actual target inventory hash includes saved identities and bookkeeping.
-An absent photo row stays distinct from an existing zero-byte photo.
+the actual imported-table inventory hash includes saved identities and bookkeeping.
+An absent photo row stays distinct from an existing zero-byte photo. Account,
+device and provider checks remain separate operational acceptance.
 
 See [the private CLI workflow](../docs/migration.md) for inspect, default dry-run,
 apply, verify and the actual-source/pilot decisions still required.

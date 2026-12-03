@@ -212,9 +212,10 @@ the first intentional household write.
 1. Authenticate with the reviewed administrator/member accounts. Imported people
    remain profiles; no display name automatically identifies an account. Review
    any desired account/profile mapping separately. The importer performs no
-   linking, account creation or device grants. If a required supported linking
-   operation/policy is unavailable, resolve that critical requirement rather than
-   guessing SQL or matching names. Explicit browser attribution can remain
+   linking, account creation or device grants. Use local `homebase:user-link`
+   with the exact reviewed account/person IDs and explicit `--expected-person`
+   value; see [the mapping workflow](migration.md#deliberate-account-to-person-links).
+   Explicit browser attribution can remain
    Household or a separately selected active person without elevating authority.
 2. Check administrator/member boundaries and newly approved displays. Existing
    legacy browser cookies do not grant Homebase access. Grant read/attribution
